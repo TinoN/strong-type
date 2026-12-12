@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tile Drop · Strong Type</title>
+    <link rel="icon" href="/blank.svg" />
+    <script type="module" src="/src/tile-drop/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <figure id="tile-drop">
+        <div class="td-mount"></div>
+        <div class="td-tools">
+          <div class="td-mode">
+            <span>Keys</span>
+            <div class="td-switch" role="group" aria-label="Key set. Changing sets restarts the round.">
+              <button type="button" data-pack="index-pair">F + J</button>
+              <button type="button" data-pack="home-row">Home row</button>
+              <button type="button" data-pack="all-rows">All rows</button>
+            </div>
+          </div>
+          <button type="button" class="td-guide">Landing guide <span>On</span></button>
+          <button type="button" class="td-replay">Restart</button>
+        </div>
+        <figcaption>
+          Click the board and type the tile letter, or tap the lit key. Clear four rows at your own pace. A
+          missed key holds the tile in place, and faster typing only adds points.
+        </figcaption>
+      </figure>
+    </main>
+  </body>
+</html>
