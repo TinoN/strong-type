@@ -87,8 +87,15 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const group = keys.get(baseKey(character))?.group
       if (!group) return
-      if (correct) group.animate([{ transform: 'translateY(3px)' }, { transform: 'none' }], 110)
-      else group.firstElementChild!.animate([{ fill: '#ff4b4b' }, { fill: '#ff4b4b' }], 260)
+      if (correct) {
+        group.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(5px)', offset: .3 }, { transform: 'translateY(-1px)', offset: .7 }, { transform: 'none' }],
+          { duration: 200, easing: 'ease-out' })
+      } else {
+        // Only the wrong key moves, so the lit target stays put for the next try.
+        group.animate([{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }],
+          { duration: 260, easing: 'ease-out' })
+        group.firstElementChild!.animate([{ fill: '#ff4b4b' }, { fill: '#ff4b4b' }], 260)
+      }
     },
   }
 }

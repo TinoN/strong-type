@@ -1,6 +1,6 @@
 # Static site privacy
 
-The [privacy notice](public/privacy.html) describes the release site, not the local diagnostic harness. Practice runs in the tab. The site sends no keystrokes or results and has no accounts, ads or rankings. Reloading clears the active round. Browser storage keeps finished game IDs, best first-try counts, awards, the next game and Four Elements practice preferences until cleared or evicted. If journey storage fails, play continues in this tab only.
+The [privacy notice](public/privacy.html) describes the release site, not the local diagnostic harness. Practice runs in the tab. The site sends no keystrokes or results and has no accounts, ads or rankings. Reloading clears the active round. Browser storage keeps finished game IDs, best first-try counts, which games counted toward each Skill Key, stars and badges earned before Skill Keys, the next game and Four Elements practice preferences until cleared or evicted. It stores no typed text, key logs or timings. If journey storage fails, play continues in this tab only.
 
 ## Hosting
 

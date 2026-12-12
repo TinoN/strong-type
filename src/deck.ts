@@ -79,6 +79,25 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
     setShift(false)
     scene.onKey(scene.exact ? event.key : event.key.toLowerCase())
   }
+  // A clean tap flicks sparks into the prompt strip and springs the next letter up.
+  function celebrate() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // Sparks live inside the scrolling strip, so the letter's own offset already places them.
+    const x = current.offsetLeft
+    for (let i = 0; i < 5; i++) {
+      const spark = document.createElement('em')
+      spark.className = 'spark'
+      spark.style.left = `${x}px`
+      prompt.append(spark)
+      const angle = -Math.PI * (.15 + .7 * i / 4)
+      const run = spark.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${Math.cos(angle) * 36}px, ${Math.sin(angle) * 22 + 6}px) scale(.3)`, opacity: 0 }],
+        { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' })
+      run.onfinish = run.oncancel = () => spark.remove()
+    }
+    requestAnimationFrame(() => current.animate([{ transform: 'translateY(4px) scale(.8)' }, { transform: 'translateY(-3px) scale(1.15)', offset: .55 }, { transform: 'none' }],
+      { duration: 260, easing: 'ease-out' }))
+  }
   // Keep the screen focused through pointer input so a key click never pauses the scene.
   svg.onmousedown = event => event.preventDefault()
   return {
@@ -110,6 +129,7 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
       if (correct) cue = undefined
       else guidance.replaceChildren(`Miss. ${cue ?? ''}`)
       keys.tap(character, correct)
+      if (correct) celebrate()
     },
   }
 }

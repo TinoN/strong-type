@@ -3,3 +3,6 @@ body main { padding: 0; }
 .course :is(.options, .td-tools, #pulsePlay .cluster, #pulsePlay #again, #rhythm .block:has([data-bpm], [data-keys]),
   .lg-tools, .fpControls, .lrSettings, #fourgame .settings, .duel-tools, .bell-controls, .rushChoices, .rushCuts, .rushReset,
   #webcomic .adjust, .order-controls button, .bop-actions button + button) { display: none !important; }
+/* After the last key the journey keeps only the scene; everything under it steps away. */
+body.landed .deck > :not(.screen), body.landed .how-to, body.landed .focus-hint { opacity: 0; transition: opacity .2s ease-in; }
+body.landed .deck { box-shadow: none; }

@@ -4,7 +4,9 @@ const frame = window.frameElement as RoundFrame | null
 const main = document.querySelector('main')!
 if (frame?.round) {
   void import('./journey/round').then(({ start }) => start(frame)).catch(() => {
-    if (frame.isConnected) document.body.textContent = 'Could not load this game. Choose Stop and try again.'
+    if (!frame.isConnected) return
+    document.body.textContent = 'Could not load this game.'
+    frame.round?.hooks.onError?.()
   })
 } else if (import.meta.env.MODE === 'harness' && location.hostname === '127.0.0.1') {
   void import('./harness').then(({ mount }) => mount(main))

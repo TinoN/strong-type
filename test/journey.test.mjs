@@ -50,38 +50,44 @@ test('resume follows distinct full finishes across all five chapter boundaries',
     const level = route[i]
     assert.equal(state.next, id)
     const result = { positions: level.prompts.join('').length, firstTries: 0 }
-    assert.deepEqual(complete(state, level, { positions: level.guide[0].length, firstTries: 0 }), state)
+    assert.equal(complete(state, level, { positions: level.guide[0].length, firstTries: 0 }), null)
     if (i % 4 === 3 && route[i+1]) {
       const locked = route[i+1]
-      assert.deepEqual(complete(state, locked, { positions: locked.positions, firstTries: 0 }), state)
+      assert.equal(complete(state, locked, { positions: locked.positions, firstTries: 0 }), null)
     }
-    state = restore(JSON.parse(JSON.stringify(complete(state, level, result))))
-    assert.deepEqual(complete(state, level, result), state)
+    state = restore(JSON.parse(JSON.stringify(complete(state, level, result).progress)))
+    assert.deepEqual(complete(state, level, result).progress, state)
     assert.equal(Object.keys(state.best).length, i + 1)
   }
   assert.equal(state.next, null)
-  assert.deepEqual(state.stars, [])
+  assert.deepEqual(state.records, { stars: [], badges: [] })
 })
 
-// Optional awards: only the best first-try count at each game matters.
-test('90 percent earns a star and two distinct stars earn one persistent badge', () => {
-  let state = restore()
-  for (const level of route.slice(0, 12)) state = complete(state, level, { positions: level.positions, firstTries: 0 })
-  const play = (level, firstTries) => { state = complete(state, level, { positions: level.positions, firstTries }) }
-  play(route[10], 17)
-  assert.deepEqual(state.stars, [])
-  play(route[10], 18)
-  assert.deepEqual(state.stars, ['lawn-guard'])
-  play(route[10], 19)
-  assert.deepEqual(state.stars, ['lawn-guard'])
-  assert.deepEqual(state.badges, [])
-  play(route[11], 22)
-  play(route[10], 0)
-  assert.equal(state.best['lawn-guard'], 19)
-  assert.deepEqual(restore(structuredClone(state)).badges, [3])
+// STT-5: Skill Keys replace new stars and badges; past awards stay in Records and old credit needs certainty.
+test('a version 1 save keeps its finishes and awards under Records and gains only certain credit', () => {
+  const v1 = {
+    version: 1, next: 'lane-runner', badges: [1, 2, 3],
+    best: Object.fromEntries(route.slice(0, 12).map(level => [level.id, level.positions - 1])),
+  }
+  // One miss in each game: 7/8 stays under the 90 percent star; every longer game earned one.
+  v1.stars = route.slice(1, 12).map(level => level.id)
+  const state = restore(structuredClone(v1))
+  assert.deepEqual(state.best, v1.best)
   assert.equal(state.next, 'lane-runner')
-  assert.throws(() => restore({ ...state, version: 2 }))
-  assert.throws(() => restore({ ...state, best: { 'lane-runner': 26 } }))
+  assert.deepEqual(state.records, { stars: v1.stars, badges: [1, 2, 3] })
+  assert.deepEqual(state.skills.fj, ['balloon-bop', 'obby-climb'])
+  // Garden Grow at 20/21 could have missed the space in pea pod or the s in sun, so Spaces stays open.
+  assert.ok(!state.skills.spaces?.includes('garden-grow'))
+  assert.ok(state.skills.words.includes('garden-grow'))
+  assert.deepEqual(restore(structuredClone(state)), state)
+  const next = complete(state, route[12], { positions: route[12].positions, firstTries: route[12].positions })
+  assert.deepEqual(next.progress.records, state.records)
+  for (const bad of [{ ...v1, stars: ['balloon-bop'] }, { ...v1, badges: [1, 3] }, { ...v1, next: 'ink-turf' },
+    { ...v1, best: { ...v1.best, 'lane-runner': 26 } }, { ...v1, version: 3 }, { ...state, records: { stars: ['ink-turf'], badges: [] } },
+    { ...state, skills: { fj: ['balloon-bop', 'balloon-bop'] } }, { ...state, skills: { capitals: ['balloon-bop'] } },
+    { ...state, skills: { fj: ['balloon-bop', 'obby-climb', 'stage-beat'] } }]) {
+    assert.throws(() => restore(structuredClone(bad)))
+  }
 })
 
 // Fishing Pier correction example: two early E taps at the second F cost just one position.

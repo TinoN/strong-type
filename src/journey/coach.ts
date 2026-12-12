@@ -26,9 +26,15 @@ export function demonstrate(node: HTMLElement, key: string) {
   }))
 }
 
-export function practice(host: HTMLElement, groups: string[], exact: boolean, difficult = false) {
+type Lesson = { backdrop?: HTMLElement; onDone?: () => void }
+
+export function practice(host: HTMLElement, groups: string[], exact: boolean, difficult = false, lesson: Lesson = {}) {
   const panel = document.createElement('div')
   panel.className = 'trail-lesson'
+  const words = document.createElement('div')
+  words.className = 'trail-words'
+  if (lesson.backdrop) panel.append(lesson.backdrop)
+  panel.append(words)
   let group = 0, cursor = 0, hits = 0, attempts = 0, streak = 0
   const score = positionScore()
   function show() {
@@ -40,7 +46,7 @@ export function practice(host: HTMLElement, groups: string[], exact: boolean, di
     example.textContent = label(key)
     const cue = document.createElement('span')
     cue.textContent = movement(key)
-    panel.replaceChildren(title, example, cue)
+    words.replaceChildren(title, example, cue)
     deck.show(text, cursor, streak, hits, attempts)
   }
   const deck = mountDeck(host, {
@@ -50,7 +56,7 @@ export function practice(host: HTMLElement, groups: string[], exact: boolean, di
         show()
         if (active) {
           const target = groups[group]![cursor]!
-          panel.lastElementChild!.textContent = needsShift(target) ? `Shift is on for one tap. Tap ${target}.` : 'Tap Shift again to turn it off.'
+          words.lastElementChild!.textContent = needsShift(target) ? `Shift is on for one tap. Tap ${target}.` : 'Tap Shift again to turn it off.'
         }
       }
     } } : undefined,
@@ -65,9 +71,9 @@ export function practice(host: HTMLElement, groups: string[], exact: boolean, di
       if (!correct) {
         streak = 0
         deck.show(text, cursor, streak, hits, attempts)
-        if (help) demonstrate(panel, key)
+        if (help) demonstrate(words, key)
         else if (exact && key !== character && key === character.toLowerCase()) {
-          panel.lastElementChild!.textContent = 'For lowercase, release Shift and check Caps Lock.'
+          words.lastElementChild!.textContent = 'For lowercase, release Shift and check Caps Lock.'
         }
         return
       }
@@ -79,8 +85,12 @@ export function practice(host: HTMLElement, groups: string[], exact: boolean, di
       }
       if (group < groups.length) show()
       else {
-        panel.textContent = difficult ? 'Two first tries. Nicely done!' : 'Warm-up complete. Ready to play?'
+        const done = document.createElement('strong')
+        done.className = 'trail-done'
+        done.textContent = difficult ? 'Two first tries. Nicely done!' : 'Warm-up complete. Ready to play?'
+        words.replaceChildren(done)
         deck.show(text, text.length, streak, hits, attempts)
+        lesson.onDone?.()
       }
     },
   })

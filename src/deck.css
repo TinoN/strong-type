@@ -85,7 +85,8 @@ main { max-width: 770px; margin: auto; padding: clamp(10px, 5vh, 48px) 10px 0; }
   border-radius: 10px;
 }
 .prompt i { font-style: normal; opacity: .38; }
-.prompt b { text-decoration: underline 3px; text-underline-offset: 5px; }
+.prompt b { display: inline-block; text-decoration: underline 3px; text-underline-offset: 5px; }
+.prompt .spark { position: absolute; top: 60%; width: 8px; height: 8px; margin-left: .3em; border-radius: 50%; background: #ffe27c; box-shadow: 0 0 6px #ffe27c; pointer-events: none; }
 @container (width < 610px) {
   .lane { grid-template-columns: 1fr 1fr; font-size: 12px; }
   .prompt { grid-row: 2; grid-column: 1 / -1; font-size: 22px; }

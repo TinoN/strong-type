@@ -1,5 +1,6 @@
 import { observeDeck } from '../deck'
 import { positionScore } from './progress'
+import type { Mark } from './skills'
 import type { RoundFrame } from './games'
 import type { LevelId } from './route'
 import './round.css'
@@ -31,10 +32,13 @@ export async function start(frame: RoundFrame) {
   document.body.classList.toggle('course', !practice)
   const score = positionScore()
   let misses = 0, current = '', inactive = true, finished = false
+  // Each accepted position in typed order with whether it was right first, for the shared skill evaluator.
+  const marks: Mark[] = []
+  let expected = '', missed = false
   function finish(result: ReturnType<typeof score.result>) {
     if (finished || practice) return
     finished = true
-    hooks.onFinish(result)
+    hooks.onFinish({ ...result, marks: [...marks] })
   }
   // Only fixed, full-length standalone courses use the deck as their finish signal.
   // Mounted games keep their own completion callbacks, including any built-in drills.
@@ -45,6 +49,8 @@ export async function start(frame: RoundFrame) {
       if (reset) {
         current = ''
         misses = 0
+        marks.length = 0
+        missed = false
       }
       if (!key) {
         inactive = true
@@ -55,7 +61,7 @@ export async function start(frame: RoundFrame) {
       }
       if (key === current && !inactive) return
       if (key !== current) misses = 0
-      current = key
+      current = expected = key
       inactive = false
       hooks.onPosition(key)
       if (misses >= 2) hooks.onMiss(2)
@@ -63,7 +69,12 @@ export async function start(frame: RoundFrame) {
     attempt(correct) {
       if (finished) return
       score.attempt(correct)
-      if (!correct) return hooks.onMiss(++misses)
+      if (!correct) {
+        missed = true
+        return hooks.onMiss(++misses)
+      }
+      marks.push({ target: expected, first: !missed })
+      missed = false
       current = ''
     },
   })
@@ -102,10 +113,11 @@ export async function start(frame: RoundFrame) {
   }
   const cleanup = await load()
   if (!frame.isConnected) return cleanup?.()
-  const resize = new ResizeObserver(() => {
-    frame.style.height = `${Math.ceil(document.body.getBoundingClientRect().height)}px`
-  })
+  const fit = () => { frame.style.height = `${Math.ceil(document.body.getBoundingClientRect().height)}px` }
+  const resize = new ResizeObserver(fit)
   resize.observe(document.body)
+  // Size the frame before onReady so the stage's move into play grows to the scene's real height.
+  fit()
   const screen = document.querySelector<HTMLElement>('.screen')!
   const pause = () => document.querySelector<HTMLElement>('.screen')?.blur()
   window.addEventListener('blur', pause)
@@ -115,4 +127,5 @@ export async function start(frame: RoundFrame) {
     cleanup?.()
   }
   screen.focus({ preventScroll: true })
+  hooks.onReady?.()
 }

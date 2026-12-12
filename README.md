@@ -11,14 +11,15 @@ Strong Type teaches the keyboard through a guided journey of 24 short games, eac
 
 It runs in your browser with no account, no ads and no rankings.
 Your keystrokes and results never leave the tab.
-Finished games, best first-try counts and stars are saved in your browser's own storage, and play continues in the tab if that storage fails.
+Finished games, best first-try counts and Skill Keys are saved in your browser's own storage, and play continues in the tab if that storage fails.
 
 ## Features
 
-- **A guided journey** - six chapters of four games each. Finish four games to open the next chapter.
+- **A guided journey** - six illustrated chapters of four games each, played on one game stage. Finish four games to open the next chapter, and each finish flies you along the trail to the next warm-up.
 - **Slow and untimed first** - clock pressure only ever earns bonus points. A word waits for you, so you can take your time and correct as you go.
-- **Coaching where you stumble** - every game guides the next key on a drawn keyboard with gloves, and a second miss at the same position opens a short drill.
-- **Stars and badges** - 90% first tries earns a star on a game. Two different stars in one chapter earn that chapter's badge.
+- **Coaching where you stumble** - warm-ups and every game show the full keyboard with both guide hands, light the next key and name the finger to use, and a second miss at the same position opens a short drill.
+- **Skill Keys** - twelve keys, from F & J to Mixed typing. Get a key's pattern right on the first try in two different games to earn it; each warm-up names one key to aim for. Stars and badges earned before Skill Keys stay under Records.
+- **A celebration for every finish** - the game's own ending plays, then a winged medal, first-try count and one reward land together. Any key or tap skips ahead, and reduced motion shows the same result at once.
 - **Free practice** - practice a scene with its own options at any time; it cannot unlock other games.
 - **Keyboard check** - open it from the map to type the highlighted title characters and see your streak and accuracy until you reload.
 - **Private by default** - no analytics, no tracking and no input upload. See [PRIVACY.md](PRIVACY.md).
