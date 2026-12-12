@@ -1,0 +1,27 @@
+.crew-tasks { text-align: center; }
+.crew-coach {
+  display: grid;
+  align-items: center;
+  min-height: 2.8em;
+  margin-bottom: 10px;
+  font-size: clamp(16px, 2.6vw, 20px);
+  font-weight: 600;
+}
+@media (max-width: 420px) {
+  .crew-coach { min-height: 4.2em; }
+}
+.crew-panel { width: 100%; background: url('./station.svg') center / cover; }
+.crew-panel svg { display: block; width: 100%; }
+.crew-tasks .screen:focus .focus-hint,
+.crew-tasks.complete .focus-hint { display: none; }
+.crew-tasks button {
+  font: inherit;
+  font-weight: 600;
+  border: 3px solid #11101b;
+  border-radius: 12px;
+  background: #27e6d9;
+  color: #11101b;
+  padding: 8px 22px;
+  box-shadow: 0 4px #11101b;
+  cursor: pointer;
+}
