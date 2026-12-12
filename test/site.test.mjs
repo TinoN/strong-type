@@ -6,9 +6,12 @@ import test from 'node:test'
 import { unstable_dev } from 'wrangler'
 
 // Hosting contract: API paths win even when a file exists at the same URL.
-test('static shell and protected, default-off API share an origin', async t => {
+test('static shell and protected, default-off API share an origin', async () => {
+  // Node's after hooks run in registration order. Stop Wrangler first: deleting
+  // watched assets during shutdown can leave a watcher keeping Node alive.
+  await using cleanup = new AsyncDisposableStack()
   const assets = await mkdtemp(join(tmpdir(), 'typing-assets-'))
-  t.after(() => rm(assets, { recursive: true, force: true }))
+  cleanup.defer(() => rm(assets, { recursive: true, force: true }))
   await cp('dist', assets, { recursive: true })
   await mkdir(join(assets, 'api'), { recursive: true })
   await cp('dist/index.html', join(assets, 'api/status.html'))
@@ -16,7 +19,7 @@ test('static shell and protected, default-off API share an origin', async t => {
     assets, local: true, persist: false, logLevel: 'error',
     experimental: { disableExperimentalWarning: true, watch: false },
   })
-  t.after(() => site.stop())
+  cleanup.defer(() => site.stop())
   const page = await site.fetch('/')
   assert.equal(page.status, 200)
   assert.match(page.headers.get('content-type'), /text\/html/)
