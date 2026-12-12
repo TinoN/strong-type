@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "typing-game-local",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": { "enabled": false },
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "typing-local", "database_id": "local-only", "remote": false }
+  ],
+  "env": {
+    "staging": {
+      "name": "typing-game-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "observability": { "enabled": false },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "typing-staging", "database_id": "replace-with-staging-id", "remote": false }
+      ]
+    },
+    "production": {
+      "name": "typing-game-production",
+      "workers_dev": false,
+      "preview_urls": false,
+      "observability": { "enabled": false },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "typing-production", "database_id": "replace-with-production-id", "remote": false }
+      ]
+    }
+  }
+}
