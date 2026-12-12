@@ -1,0 +1,56 @@
+.kart-dash { text-align: center; }
+.kart-dash .circuit, .kart-dash .circuit img { position: absolute; inset: 0; width: 100%; }
+.kart-dash .circuit { overflow: hidden; }
+.kart-dash .circuit .driver { left: 36%; top: 30.769%; width: 34.667%; }
+.kart-dash .circuit .orange, .kart-dash .circuit .mint {
+  transition: transform .25s ease-out;
+}
+.kart-dash .circuit .orange {
+  left: 60%; top: 30.769%; width: 11.333%;
+  transform: translate(calc(var(--passed) * 500%), calc(var(--passed) * 190%)) scale(calc(1 + var(--passed)));
+}
+.kart-dash .circuit .mint {
+  left: 28%; top: 34.615%; width: 16.333%;
+  transform: translate(calc(var(--passed) * -840%), calc(var(--passed) * 125%)) scale(calc(1 + var(--passed)));
+}
+.kart-dash .circuit strong {
+  position: absolute;
+  padding: .55cqw 2cqw;
+  background: #0b2051db;
+  color: white;
+  font: italic 700 clamp(12px, 3cqw, 24px)/1.15 Fredoka, sans-serif;
+  border-radius: 3cqw;
+  text-shadow: 0 2px #10163a;
+}
+.kart-dash .lap { right: 1.5%; top: 4%; }
+.kart-dash .signal { left: 1.5%; top: 4%; }
+.kart-dash .signal:empty, .kart-dash.finished .focus-hint { display: none; }
+.kart-dash .circuit.shifted .signal { font-size: 0; display: block; }
+.kart-dash .shifted .signal::before { content: 'Shift on'; font-size: max(12px, 3cqw); }
+.kart-dash .circuit .place {
+  bottom: 4%; left: 0;
+  background: none;
+  color: #ffe130;
+  font-size: 6cqw;
+  transform: rotate(-9deg);
+  -webkit-text-stroke: .8cqw #10163a;
+  paint-order: stroke fill;
+}
+.kart-dash .prompt { font-size: clamp(16px, 3cqw, 23px); letter-spacing: .06em; }
+.kart-dash.finished .prompt i { opacity: 1; }
+.kart-dash.finished .how-to { display: none; }
+.kart-dash [role=status]:not(.guidance) { font-weight: 600; }
+#race + #again:not([hidden]) {
+  display: block;
+  margin: 0 auto 16px;
+  border: none;
+  border-radius: 22px;
+  padding: 10px 24px;
+  color: white;
+  background: #15386c;
+  cursor: pointer;
+  font: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kart-dash .circuit .orange, .kart-dash .circuit .mint { transition: none; }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kart Dash · Level 22 · Strong Type</title>
+    <link rel="icon" href="/blank.svg" />
+  </head>
+  <body>
+    <main>
+      <div id="race"></div>
+      <button type="button" id="again" hidden>Race again</button>
+    </main>
+    <script type="module">
+      import { mount } from './src/kart-dash/index.ts'
+      const race = document.querySelector('#race')
+      const again = document.querySelector('#again')
+      const start = () => mount(race, { onFinish: () => { again.hidden = false } })
+      let cleanup = start()
+      again.onclick = () => {
+        cleanup()
+        again.hidden = true
+        cleanup = start()
+        race.querySelector('.screen').focus()
+      }
+    </script>
+  </body>
+</html>
