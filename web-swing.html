@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Web Swing · Strong Type</title>
+    <link rel="icon" href="/blank.svg" />
+    <script type="module" src="/src/web-swing/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <figure id="webcomic" aria-label="Play Web Swing, stage six speed practice">
+        <div class="mount"></div>
+        <div class="adjust">
+          <div class="options" role="group" aria-label="Comic edition">
+            <span>Edition</span><button type="button" data-setting="edition" value="day">Day</button
+            ><button type="button" data-setting="edition" value="night">Night</button>
+          </div>
+          <div class="options" role="group" aria-label="Route length in blocks, changes restart the route">
+            <span>Blocks (restarts)</span><button type="button" data-setting="blocks" value="3">3</button
+            ><button type="button" data-setting="blocks" value="5">5</button>
+          </div>
+          <button type="button" class="restart">Restart</button>
+        </div>
+      </figure>
+    </main>
+  </body>
+</html>
