@@ -7,7 +7,7 @@ The release shell has a shared keyboard deck, but no levels or scoring policy ye
 3. Enter a disposable reference, type a variation, then finish. The diagnostic counts final Unicode code points and positional matches and measures milliseconds from first input to Finish. It clears both fields and displays an in-memory summary, not a score. Check the browser network panel: no requests on input or completion. Reload clears the summary but keeps private progress. Retry last save reuses the completion ID; it does not count a saved run twice. Use disposable text; browser extensions and input methods are outside the site's control.
 4. For the release shell instead, run `npm run build`, then `X_LOCAL_OBSERVABILITY=false WRANGLER_WRITE_LOGS=false npx wrangler dev --local --ip 127.0.0.1 --persist-to .wrangler/local --log-level error`. Only `dist` is a release asset directory. Click the title area and type the highlighted characters, or click the drawn keys. The title repeats as a keyboard check; the streak and accuracy last only until reload. The shell has no diagnostic form. Check `/api/status` for JSON with ranking off. Only `/api/*` runs the Worker first; missing files can also fall through to the Worker. There is no cross-origin API, analytics, request logging in the app, or input upload.
 
-`npm run migrate` uses the development binding and ignored `.wrangler/local` state only. Append numbered migrations, never change applied ones. Reapply and check the disabled switch with `npx wrangler d1 execute DB --local --persist-to .wrangler/local --command='SELECT * FROM ranking_gate'`. Use a fresh persist directory for destructive rehearsals. Never use remote bindings. The status endpoint deliberately cannot turn ranking on, even if the database changes. Future ranking handlers must require both release authorization and the database switch, failing closed on errors.
+`npm run migrate` uses the development binding and ignored `.wrangler/local` state only. Append numbered migrations, never change applied ones. Reapply and check the disabled switch with `npx wrangler d1 execute DB --local --persist-to .wrangler/local --command='SELECT * FROM ranking_gate'`. Use a fresh persist directory for destructive rehearsals. Never use remote bindings in development. The status endpoint deliberately cannot turn ranking on, even if the database changes. Future ranking handlers must require both release authorization and the database switch, failing closed on errors.
 
 ## Shared keyboard deck
 
@@ -30,6 +30,14 @@ Export before clearing storage or changing devices. The readable JSON contains s
 For a browser rehearsal, finish in two tabs, retry both and reload. Check `typing-progress` → `private` → `current` in IndexedDB and inspect requests with the network offline after page load. Export, reset, restore and compare totals. Try a file with an extra field and verify nothing changes.
 
 Next: separately reviewed opt-in ranking with fresh aliases per result, no returning-player identifier, single-use signed starts, server scoring, atomic replay protection, bounded indexed reads, removal and expiry. Keep practice and saves independent of network access.
+
+## Production deployments
+
+GitHub Actions runs `npm ci` and `npm run check` for pull requests targeting `main` and every push to `main`. Only main pushes apply pending remote D1 migrations and then deploy the checked assets and Worker to `typing-game-production`. Review every merge as a release. Production runs queue together (up to 100 pending); pull requests do not enter this queue or receive deployment credentials.
+
+Set the Actions repository variable `CLOUDFLARE_ACCOUNT_ID` and repository secret `CLOUDFLARE_API_TOKEN` for the hosting account only (Workers Scripts Edit and D1 Edit). The workflow does not configure DNS or attach the custom domain. Keep online features off until the release checklist clears them.
+
+Check **Actions → Check and deploy** for failures. A failed check or migration stops deployment. Migrations can outlive a failed deployment, so keep them compatible with the previous Worker. Fix forward on `main` or rerun only the latest main push after resolving a transient failure. The Worker deployment message records the source commit.
 
 ## Release checklist — not authorization to publish
 

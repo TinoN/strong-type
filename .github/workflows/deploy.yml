@@ -1,0 +1,41 @@
+name: Check and deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Queue the checks too, so a faster build cannot pass an earlier release.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'production' || github.run_id }}
+  queue: max
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run check
+      - name: Migrate D1 and deploy the checked build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Cloudflare account variable}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare token secret}"
+          npx --no-install wrangler d1 migrations apply DB --env production --remote
+          npx --no-install wrangler deploy --env production --message "$GITHUB_SHA"
