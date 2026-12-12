@@ -1,0 +1,91 @@
+main {
+  container-type: inline-size;
+}
+.screen .focus-hint {
+  right: 1.65%;
+  bottom: 5%;
+  margin: 0;
+  font-size: clamp(10px, 2.08cqw, 16px);
+  padding: 1.1cqw 2.1cqw;
+  pointer-events: none;
+}
+.options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 15px;
+  margin: 13px 0 8px;
+  font:
+    500 12px/1.3 system-ui,
+    sans-serif;
+  color: #39385c;
+}
+.options label {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 6px;
+  align-items: center;
+  font: inherit;
+  white-space: nowrap;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+}
+.options select,
+.options button {
+  font:
+    600 12px/1.2 system-ui,
+    sans-serif;
+  min-width: 0;
+  height: 30px;
+  background: white;
+  margin: 0;
+  padding: 4px 7px;
+  color: #242144;
+  border-radius: 7px;
+  border: 1px solid #b8bad9;
+  cursor: pointer;
+  appearance: auto;
+  box-shadow: none;
+}
+.options button {
+  padding: 5px 11px;
+  appearance: none;
+  margin-left: auto;
+}
+.options select:focus-visible,
+.options button:focus-visible {
+  outline: 2px solid #5746bb;
+  outline-offset: 2px;
+}
+.options button:hover,
+.options select:hover {
+  border-color: #5746bb;
+}
+.options button.again {
+  background: #5746bb;
+  color: #fff;
+}
+@container (width < 500px) {
+  .options {
+    display: grid;
+    grid-template-columns: 1.1fr 0.69fr 1.06fr 1fr;
+    align-items: end;
+    gap: 8px;
+  }
+  .options label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .options select,
+  .options button {
+    width: 100%;
+    padding: 4px;
+  }
+}
+@container (width < 358px) {
+  .options {
+    grid-template-columns: 1fr 1fr;
+  }
+}

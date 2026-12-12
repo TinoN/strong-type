@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Obby Climb</title>
+    <link rel="icon" href="/blank.svg" />
+    <script type="module" src="/src/obby-climb/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <div id="game"></div>
+      <div class="options">
+        <label
+          >Keys
+          <select id="pool">
+            <option value="inner">F J D K</option>
+            <option value="pair">F J</option>
+            <option value="home">Home row</option>
+          </select></label
+        >
+        <label
+          >Jumps
+          <select id="count">
+            <option>12</option>
+            <option>8</option>
+            <option>16</option>
+          </select></label
+        >
+        <label
+          >Sky
+          <select id="sky">
+            <option value="day">Daylight</option>
+            <option value="dusk">Sunset</option>
+          </select></label
+        >
+        <button id="reset" type="button">Restart</button>
+      </div>
+    </main>
+  </body>
+</html>
