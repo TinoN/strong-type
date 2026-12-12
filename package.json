@@ -10,7 +10,8 @@
     "migrate": "wrangler d1 migrations apply DB --local --persist-to .wrangler/local",
     "dev": "npm run migrate && vite build --mode harness --outDir .wrangler/harness && X_LOCAL_OBSERVABILITY=false WRANGLER_WRITE_LOGS=false wrangler dev --local --ip 127.0.0.1 --persist-to .wrangler/local --assets .wrangler/harness --log-level error",
     "test": "npm run build && X_LOCAL_OBSERVABILITY=false WRANGLER_WRITE_LOGS=false node --test test/*.test.mjs",
-    "check": "tsc --noEmit && npm test && wrangler deploy --env production --dry-run"
+    "check": "tsc --noEmit && npm test && wrangler deploy --env production --dry-run",
+    "dev:ranking": "npm run dev -- --config wrangler.ranking.jsonc --test-scheduled"
   },
   "devDependencies": {
     "typescript": "7.0.2",

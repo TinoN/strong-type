@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "typing-game-local",
+  "main": "src/local-worker.ts",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": { "enabled": false },
+  "assets": { "directory": "./.wrangler/harness", "run_worker_first": ["/api/*"] },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "typing-local", "database_id": "local-only", "remote": false }
+  ]
+}

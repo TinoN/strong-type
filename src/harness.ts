@@ -1,3 +1,5 @@
+import { board } from './board'
+import { referenceText } from './exercise'
 import type { RunSummaryV1 } from './run'
 import { goalStatus, InvalidProgress, type Progress, type ProgressRules } from './progress'
 import { saves } from './save'
@@ -27,7 +29,8 @@ export function mount(main: HTMLElement) {
       <button id="export">Export progress</button>
       <button id="reset">Reset progress</button>
       <p><label>Restore from file <input type="file" accept=".json" id="restore"></label></p>
-    </fieldset>`
+    </fieldset>
+    <section></section>`
   const input = (id: string) => main.querySelector<HTMLInputElement>('#' + id)!
   const reference = input('reference')
   const typing = input('typing')
@@ -38,6 +41,9 @@ export function mount(main: HTMLElement) {
   const output = main.querySelector('pre')!
   const totals = main.querySelector<HTMLElement>('#totals')!
   const status = main.querySelector<HTMLElement>('[role=status]')!
+  const ranking = board(main.querySelector('section')!)
+  let ticket: string | undefined
+  let submitting = false
   const save = saves(rules)
   let start: number | undefined
   let pending: Promise<string | null>
@@ -50,7 +56,7 @@ export function mount(main: HTMLElement) {
   }
 
   async function perform(action: () => Promise<void>, savingRun = false) {
-    backup.disabled = reference.disabled = retry.disabled = finish.disabled = typing.disabled = true
+    ranking.rank.disabled = backup.disabled = reference.disabled = retry.disabled = finish.disabled = typing.disabled = true
     try {
       await action()
     } catch (error) {
@@ -60,9 +66,10 @@ export function mount(main: HTMLElement) {
           ? 'Run not saved. Retry before typing again or reloading. You can still practice.'
           : 'Storage unavailable. Changes not saved. You can still practice.'
     } finally {
-      backup.disabled = reference.disabled = false
+      ranking.rank.disabled = submitting
+      reference.disabled = backup.disabled = !!ticket
       typing.disabled = !reference.value
-      retry.disabled = !last
+      retry.disabled = !!ticket || !last
     }
   }
 
@@ -72,16 +79,36 @@ export function mount(main: HTMLElement) {
     reference.value = typing.value = ''
   }
 
+  ranking.rank.onclick = () => {
+    if (ticket) {
+      ticket = undefined
+      ranking.rank.textContent = 'Rank one run'
+      ranking.rank.disabled = reference.disabled = backup.disabled = start !== undefined
+      retry.disabled = start !== undefined || !last
+      ranking.cancel()
+      return
+    }
+    void perform(async () => {
+      ticket = await ranking.start()
+      if (!ticket) return
+      reference.value = referenceText
+      ranking.rank.textContent = 'Cancel ranking'
+    }).then(() => typing.focus())
+  }
   reference.oninput = () => {
     typing.disabled = !reference.value
   }
   typing.oninput = () => {
     if (start === undefined) {
-      status.textContent = 'Practice in progress.'
+      ranking.rank.disabled = !ticket
+      status.textContent = 'Run in progress. Checking local storage…'
       start = performance.now()
       backup.disabled = retry.disabled = reference.disabled = true
-      pending = save.begin().catch(() => {
-        status.textContent = 'Storage unavailable. This practice run will not be saved.'
+      pending = save.begin().then(id => {
+        status.textContent = 'Ready to save locally on Finish.'
+        return id
+      }).catch(() => {
+        status.textContent = 'Storage unavailable. This run will not be saved locally.'
         return null
       })
     }
@@ -104,6 +131,15 @@ export function mount(main: HTMLElement) {
       elapsedMs: Math.round(performance.now() - start),
     }
     start = undefined
+    if (ticket) {
+      submitting = true
+      void ranking.finish(ticket, counts).finally(() => {
+        submitting = false
+        ranking.rank.disabled = reference.disabled
+      })
+      ticket = undefined
+      ranking.rank.textContent = 'Rank one run'
+    }
     clearRun()
     void perform(async () => {
       const id = await pending

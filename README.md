@@ -2,12 +2,12 @@
 
 The release shell has a shared keyboard deck, but no levels or scoring policy yet. No account, domain or Cloudflare login is needed. Use Node 24 and npm in a POSIX shell. Use the scripts below rather than bare `wrangler dev`: Wrangler captures local request traces by default even when deployed observability is off. Recheck this opt-out on upgrades. Keep Cloudflare credentials and real player data out of development.
 
-1. `npm ci` installs the locked tools. `npm run check` type-checks, builds the static site, tests the built site with a local Worker and packages the production template with `wrangler deploy --env production --dry-run`. Nothing is uploaded. `npm test` builds the site and runs the progress and routing tests.
+1. `npm ci` installs the locked tools. `npm run check` type-checks, builds the static site, tests the built site with a local Worker and packages the production template with `wrangler deploy --env production --dry-run`. Nothing is uploaded. `npm test` builds the site and runs the progress, ranking and routing tests.
 2. `npm run dev` applies pending migrations locally, builds a diagnostic client outside `dist` and runs Wrangler on loopback only. Use `http://127.0.0.1:8787/` (or set a different port with `npm run dev -- --port 8794`). Restart to rebuild client edits. Never expose this server through a tunnel. Stop with Ctrl+C.
 3. Enter a disposable reference, type a variation, then finish. The diagnostic counts final Unicode code points and positional matches and measures milliseconds from first input to Finish. It clears both fields and displays an in-memory summary, not a score. Check the browser network panel: no requests on input or completion. Reload clears the summary but keeps private progress. Retry last save reuses the completion ID; it does not count a saved run twice. Use disposable text; browser extensions and input methods are outside the site's control.
 4. For the release shell instead, run `npm run build`, then `X_LOCAL_OBSERVABILITY=false WRANGLER_WRITE_LOGS=false npx wrangler dev --local --ip 127.0.0.1 --persist-to .wrangler/local --log-level error`. Only `dist` is a release asset directory. Click the title area and type the highlighted characters, or click the drawn keys. The title repeats as a keyboard check; the streak and accuracy last only until reload. The shell has no diagnostic form. Check `/api/status` for JSON with ranking off. Only `/api/*` runs the Worker first; missing files can also fall through to the Worker. There is no cross-origin API, analytics, request logging in the app, or input upload.
 
-`npm run migrate` uses the development binding and ignored `.wrangler/local` state only. Append numbered migrations, never change applied ones. Reapply and check the disabled switch with `npx wrangler d1 execute DB --local --persist-to .wrangler/local --command='SELECT * FROM ranking_gate'`. Use a fresh persist directory for destructive rehearsals. Never use remote bindings in development. The status endpoint deliberately cannot turn ranking on, even if the database changes. Future ranking handlers must require both release authorization and the database switch, failing closed on errors.
+`npm run migrate` uses the development binding and ignored `.wrangler/local` state only. Append numbered migrations, never change applied ones. Reapply and check the disabled switch with `npx wrangler d1 execute DB --local --persist-to .wrangler/local --command='SELECT * FROM ranking_gate'`. Use a fresh persist directory for destructive rehearsals. Never use remote bindings in development. The status endpoint deliberately cannot turn ranking on, even if the database changes. Only the separate loopback rehearsal below can exercise ranking. No release build includes those handlers.
 
 ## Shared keyboard deck
 
@@ -17,7 +17,7 @@ Fredoka Latin variable weight comes from `@fontsource-variable/fredoka` 5.3.1. I
 
 ## Integration contract
 
-`src/run.ts` distinguishes format version from the immutable rule revision. Bind exercise IDs to versioned definitions; change IDs when content changes. Keep `localRunId` stable on local retries, never send it to the board. Keep text, event streams and names out of summaries. The harness IDs are diagnostic only; reject them for ranking. TypeScript does not validate external data. Before scoring, validate bounded totals against trusted rules and exercise length; reconstruct the exact allowed fields rather than forwarding a summary. No scoring function is selected here.
+`src/run.ts` distinguishes format version from the immutable rule revision. Bind exercise IDs to versioned definitions; change IDs when content changes. Keep `localRunId` stable on local retries, never send it to the board. Keep text, event streams and names out of summaries. The harness IDs are diagnostic only; reject them for ranking. TypeScript does not validate external data. Before scoring, validate bounded totals against trusted rules and exercise length; reconstruct the exact allowed fields rather than forwarding a summary. The rehearsal uses a separate fixed exercise and score revision, not the private summary or imported saves.
 
 ## Private progress
 
@@ -29,7 +29,26 @@ Export before clearing storage or changing devices. The readable JSON contains s
 
 For a browser rehearsal, finish in two tabs, retry both and reload. Check `typing-progress` → `private` → `current` in IndexedDB and inspect requests with the network offline after page load. Export, reset, restore and compare totals. Try a file with an extra field and verify nothing changes.
 
-Next: separately reviewed opt-in ranking with fresh aliases per result, no returning-player identifier, single-use signed starts, server scoring, atomic replay protection, bounded indexed reads, removal and expiry. Keep practice and saves independent of network access.
+## Local ranking rehearsal only
+
+Use only disposable inputs. The ordinary Worker still has no ranking routes. The separate `wrangler.ranking.jsonc` entry point requires loopback and the database switch; do not deploy it. The local HMAC key lives only in the Worker isolate. Restart or eviction cancels outstanding tickets. A future approved release needs managed keys and rotation, equivalent gates, provider throttling and a separately approved consent flow.
+
+1. Run `npm run migrate`, then `npx wrangler d1 execute DB --local --persist-to .wrangler/local --command='UPDATE ranking_gate SET enabled=1 WHERE singleton=1'`. Use the same command with `enabled=0` to close it. Leave it closed after testing.
+2. Run `npm run dev:ranking`. Open the loopback URL in two fresh browser profiles. Practice sends nothing. Choose **Rank one run** before typing, type **blue river** promptly and finish. Cancel keeps the run private. A new ticket is needed every time. Retry last save touches only IndexedDB. Upload failure never rolls back progress. Use Refresh top 20 to compare both profiles.
+3. Expand Private removal receipts and copy the receipt somewhere private before leaving. Paste it to remove the result. This capability is not a login. Reload loses it. A lost response can mean a committed score without a receipt; use operator removal. Do not put receipts in URLs, logs, backups of progress or support messages.
+
+`river-1:position-1` awards the integer percentage of positional matches for exactly ten code points. This is a test rule only. The server signs the board, start milliseconds and random nonce for two minutes. It accepts only compact JSON with the ticket and integer entered, matching and elapsedMs totals (512 bytes maximum). It rejects mismatched time and withholds implausibly fast runs or long start delays. Believable invented totals are still possible. Ties use nonce order. Independent draws from eight reviewed animal names plus a random number may coincide; no alias identifies a user.
+
+**Local operations.** Only the database operator can take down a result without its receipt. There is no HTTP admin route. In the isolated local database, identify the exact nonce by board, alias and score; resolve ambiguous matches before acting. Use the local execute command above with the following SQL and the selected nonce. Never delete a live replay guard:
+
+```sql
+UPDATE ranked_run SET board=NULL, score=NULL, alias=NULL, receipt_hash=NULL,
+  expires=ticket_end WHERE nonce='REPLACE_WITH_SELECTED_NONCE';
+```
+
+Retain only the removed nonce in a restricted, independent recovery list through the database recovery window. Include receipt removals by comparing the pre-restore live set to the restored set while closed. If the live set or removal history is incomplete, discard all restored diagnostic results. Stop the local Worker before restoring, close the restored database switch, reapply takedowns, purge expired rows, verify the public selection and restart with a fresh key before enabling. Never reopen a snapshot as-is. For disposable rehearsals the safe fallback is `UPDATE ranking_gate SET enabled=0; DELETE FROM ranked_run;` with the Worker stopped. Do not use that fallback for real data. An independently durable deletion process is a prerequisite for public recovery.
+
+Reads exclude expired entries immediately. The scheduled handler purges every 15 minutes under the configured cron; Wrangler development rehearses it manually at `/__scheduled`. Results expire after 30 days; removed and withheld nonce guards expire at ticket timeout. Inspect `SELECT operation,minute,requests FROM ranking_budget` for aggregate usage only. Fixed global minute limits are 30 starts, 60 finishes, 120 reads and 30 removals. They protect the rehearsal without fingerprinting but can block everyone and still cost database requests. Keep request tracing off. Inspect the top query with `EXPLAIN QUERY PLAN` for `top_runs`. Simulate quota loss and check that refresh clears stale results and unconfirmed uploads leave local saves intact.
 
 ## Production deployments
 
