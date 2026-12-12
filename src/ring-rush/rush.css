@@ -1,0 +1,75 @@
+.ring-rush { text-align: center; }
+.ring-rush .lane { text-align: left; }
+.ring-rush p[role=status] { font-size: 18px; font-weight: 600; margin: 14px 0 6px; }
+.ring-rush .how-to { margin-top: 6px; }
+.ring-rush button {
+  font: inherit;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 20px;
+  color: white;
+  background: #1b267d;
+  cursor: pointer;
+}
+.rush-field {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  background: url('./coast.png') center / cover;
+}
+.rush-hare {
+  position: absolute;
+  left: 9.6%;
+  top: 38.46%;
+  width: 17.87%;
+  height: 42.31%;
+  background: url('./hare.png') center / contain no-repeat;
+}
+.rush-score {
+  position: absolute;
+  top: 4%;
+  left: 1.33%;
+  padding: .3cqw 1cqw;
+  background: #1b3189;
+  box-shadow: inset 0 .4cqw #506dda;
+  color: #ffe924;
+  text-shadow: .26cqw .26cqw #17133c;
+  font: 900 3.2cqw/1 monospace;
+  letter-spacing: .25cqw;
+}
+.rush-score b { color: white; }
+.rush-trail span, .rush-spark {
+  position: absolute;
+  width: 6.67%;
+  height: 20.77%;
+  background: url('./ring.png') center / contain no-repeat;
+  color: white;
+  display: grid;
+  place-items: center;
+  font: 700 4.2cqw/1 Fredoka, sans-serif;
+}
+.rush-trail span { box-sizing: border-box; padding-bottom: .6cqw; }
+.rush-trail .rush-mark { padding-bottom: 2cqw; }
+.rush-space::after {
+  content: '';
+  width: 2.4cqw;
+  height: .8cqw;
+  border: .45cqw solid;
+  border-top: none;
+  margin-top: .8cqw;
+}
+.rush-trail span:first-child { background-image: url('./active.png'); color: #623e00; }
+.rush-spark { top: 30%; left: 17%; width: 3%; height: 9%; }
+.rush-done .focus-hint { display: none; }
+.rush-done .rush-trail {
+  position: absolute;
+  top: 40%;
+  left: 30%;
+  background: #1b3189;
+  color: #fff8ce;
+  font: 700 4cqw/1 Fredoka, sans-serif;
+  border: .5cqw solid #ffe924;
+  padding: 1.4cqw;
+  box-shadow: 0 .7cqw #17133c;
+}
