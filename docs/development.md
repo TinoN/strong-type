@@ -1,0 +1,99 @@
+# Development notes
+
+Technical reference for working on Strong Type: local setup, the journey adapter contract, private progress storage, the local ranking rehearsal, deployment and the release checklist. For an overview, see the [README](../README.md).
+
+The main entry has a six-chapter typing journey and a separate keyboard check. No account, domain or Cloudflare login is needed. Use Node 24 and npm in a POSIX shell. Use the scripts below rather than bare `wrangler dev`: Wrangler captures local request traces by default even when deployed observability is off. Recheck this opt-out on upgrades. Keep Cloudflare credentials and real player data out of development.
+
+1. `npm ci` installs the locked tools. `npm run check` type-checks, builds the static site, tests the built site with a local Worker and packages the production template with `wrangler deploy --env production --dry-run`. Nothing is uploaded. `npm test` builds the site and runs the progress, ranking and routing tests.
+2. `npm run dev` applies pending migrations locally, builds a diagnostic client outside `dist` and runs Wrangler on loopback only. Use `http://127.0.0.1:8787/` (or set a different port with `npm run dev -- --port 8794`). Restart to rebuild client edits. Never expose this server through a tunnel. Stop with Ctrl+C.
+3. Enter a disposable reference, type a variation, then finish. The diagnostic counts final Unicode code points and positional matches and measures milliseconds from first input to Finish. It clears both fields and displays an in-memory summary, not a score. Check the browser network panel: no requests on input or completion. Reload clears the summary but keeps private progress. Retry last save reuses the completion ID; it does not count a saved run twice. Use disposable text; browser extensions and input methods are outside the site's control.
+4. For the release shell instead, run `npm run build`, then `X_LOCAL_OBSERVABILITY=false WRANGLER_WRITE_LOGS=false npx wrangler dev --local --ip 127.0.0.1 --persist-to .wrangler/local --log-level error`. Only `dist` is a release asset directory. Choose Keyboard check, click the title area and type the highlighted characters, or click the drawn keys. The title repeats as a keyboard check; the streak and accuracy last only until reload. The shell has no diagnostic form. Check `/api/status` for JSON with ranking off. Only `/api/*` runs the Worker first; missing files can also fall through to the Worker. There is no cross-origin API, analytics, request logging in the app, or input upload.
+
+`npm run migrate` uses the development binding and ignored `.wrangler/local` state only. Append numbered migrations, never change applied ones. Reapply and check the disabled switch with `npx wrangler d1 execute DB --local --persist-to .wrangler/local --command='SELECT * FROM ranking_gate'`. Use a fresh persist directory for destructive rehearsals. Never use remote bindings in development. The status endpoint deliberately cannot turn ranking on, even if the database changes. Only the separate loopback rehearsal below can exercise ranking. No release build includes those handlers.
+
+## Beginner journey
+
+Run `npx --no-install vite --host 127.0.0.1` and open `/` or `/journey.html`. Start opens the first guided warm-up. Play now starts the full game. Free practice runs the scene with its own options and cannot unlock games. Keyboard check on the map repeats the title. The original standalone entries still work under Vite. The built site starts at `/`; no deployment is needed.
+
+Each scene runs in a fresh same-origin frame using the main module. Removing it retires the page's handlers, timers and styles. The deck reports expected targets and accepted attempts, not typed characters. Fixed standalone courses count accepted hits against the approved length; mounted scenes and Rhythm Duel report their own finishes. Scored rounds ignore saved practice settings. The result stays visible until navigation. Practice above it opens a warm-up. Some scenes also offer unscored drills or replays.
+
+`await mountJourney(root, games)` in `src/journey/index.ts` returns a cleanup function. Register a `mount(root, hooks)` per stable route ID, also returning cleanup. Use the route's approved default prompts and options. Keep a game’s own artwork, keyboard deck, focus pause and scoring. The journey owns navigation, so leave standalone replay and settings outside the registered round.
+
+- Call `onPosition(target)` once before each position, including repeated letters and Space, even when practice was skipped. Guide the same target on the game deck. Send an empty target when input is inactive. Pass the **expected** character, never the typed one. Call `onMiss(missesAtPosition)` on a miss, counting from one and resetting only on a correct key. Adapters must read the active deck target on each advance, not forward sparse first-use announcements, previews, groups or objects. A new position clears the drill even when its character repeats. At two the journey offers a modal drill; pause on blur and keep the cursor for resume.
+- Use `positionScore()` from `src/journey/progress.ts` or equivalent game scoring. Call `attempt(correct)` once per accepted character, not for Shift or held repeats. It signals the second miss; `result()` gives `{ positions, firstTries }`. Deck accuracy still counts attempts.
+- Call `onFinish({ positions, firstTries })` once after a full default round only. Never emit it for a drill, shortened round or abandoned run. The journey rejects other lengths and ignores stale callbacks. Practice and bonus timers never gate Next.
+
+IndexedDB `typing-progress/private` keeps a separate `journey` record: schema 1, best first-try counts by finished ID, next ID, stars and chapter badges. A changed prompt set needs a compatible migration or new IDs. Transactions reread the current record before updates. An unreadable record or failed write leaves that tab playable in memory. Diagnostic backups, restores and resets still apply only to `current`. Nothing uploads journey data.
+
+## Rhythm Duel (local stage 2 prototype)
+
+With `npm run dev`, open `http://127.0.0.1:8787/?level=rhythm-duel`. Press Play, listen to Zip, then answer as Kit using the lit keys or taps. Enter or Space pauses and resumes with the stage focused. Hear again repeats the call without resetting your place. The backing track rests after twelve beats; the prompt waits indefinitely.
+
+Each note earns 100 points on the first try or 60 after correction, plus 50 within 130 ms of a backing beat (once per beat). Completing all sixteen notes emits `rhythm-duel:complete` on `main` with `points`, `firsts` and `onBeat`. Practice isolates the riff with the most missed positions. Result restores the original score. Neither practice nor returning to Result emits another completion. Scores stay in memory. The journey also offers this game at level 7.
+
+## Shared keyboard deck
+
+`mountDeck` in `src/deck.ts` takes a scene element, name, optional reference and dark tint, instructions and input callbacks. The scene owns its artwork and rules. Fit artwork to the 750 × 260 slot; keep level-specific type and palettes inside it. Call `show` with the prompt, zero-based cursor, streak, hits and attempts, and `feedback` on each accepted keystroke. By default, prompts use unshifted US characters and spaces. Opt into `exact: { onShift }` for case-sensitive input, opposite Shift guidance and one-shot drawn Shift. Call `clearShift()` when restarting. Both pointer and physical keys feed `onKey`; `onFocus` reports focus changes. Keys and gloves belong to the deck, not the scene.
+
+For the standalone Dungeon Rooms prototype, run `npx --no-install vite --host 127.0.0.1` and open `/dungeon-rooms.html` on that server. Start with three short inscriptions or choose five rooms and longer lines. Type each character exactly, correcting misses in place. Changing either setting restarts the route. Time only affects bonus points. The prototype keeps scores in memory and is not an entry point in the release build.
+
+Fredoka Latin variable weight comes from `@fontsource-variable/fredoka` 5.3.1. Its SIL Open Font License is in `public/fonts`.
+
+## Integration contract
+
+`src/run.ts` distinguishes format version from the immutable rule revision. Bind exercise IDs to versioned definitions; change IDs when content changes. Keep `localRunId` stable on local retries, never send it to the board. Keep text, event streams and names out of summaries. The harness IDs are diagnostic only; reject them for ranking. TypeScript does not validate external data. Before scoring, validate bounded totals against trusted rules and exercise length; reconstruct the exact allowed fields rather than forwarding a summary. The rehearsal uses a separate fixed exercise and score revision, not the private summary or imported saves.
+
+## Private progress
+
+The local harness uses diagnostic thresholds only. `ProgressRules` selects a goal counter and achievement thresholds without selecting a score. Use stable award IDs and retain retired IDs. List an older revision only when its counters still mean the same thing. Schema 1 uses `achievements`; schema 2 uses `unlocked`. Both local reads and imports migrate compatible revisions without erasing earned IDs. Unknown formats or revisions fail closed.
+
+Call `begin()` on first input, then use its generated ID in `RunSummaryV1`. The newest 32 pending IDs share one IndexedDB record with the counters and unique unlocks. An abandoned start expires when displaced. `complete()` consumes a pending ID and updates progress in one transaction. Retry the same summary after an abort, never allocate a replacement ID for a retry. Reset, restore and rule changes invalidate outstanding starts. Tabs read the latest state on each operation, not continuously. No network or ranking response is needed.
+
+Export before clearing storage or changing devices. The readable JSON contains schema and rule versions, cumulative counts and award IDs only. Restore replaces rather than merges, after confirmation and validation (64 KiB maximum). Reset also requires confirmation. Neither operation modifies ranking data. Local files are editable, not trusted evidence for scores. Browser storage may be temporary; if a start fails, practice still works without saving. Retry a failed finish before typing again or reloading.
+
+For a browser rehearsal, finish in two tabs, retry both and reload. Check `typing-progress` → `private` → `current` in IndexedDB and inspect requests with the network offline after page load. Export, reset, restore and compare totals. Try a file with an extra field and verify nothing changes.
+
+## Local ranking rehearsal only
+
+Use only disposable inputs. The ordinary Worker still has no ranking routes. The separate `wrangler.ranking.jsonc` entry point requires loopback and the database switch; do not deploy it. The local HMAC key lives only in the Worker isolate. Restart or eviction cancels outstanding tickets. A future approved release needs managed keys and rotation, equivalent gates, provider throttling and a separately approved consent flow.
+
+1. Run `npm run migrate`, then `npx wrangler d1 execute DB --local --persist-to .wrangler/local --command='UPDATE ranking_gate SET enabled=1 WHERE singleton=1'`. Use the same command with `enabled=0` to close it. Leave it closed after testing.
+2. Run `npm run dev:ranking`. Open the loopback URL in two fresh browser profiles. Practice sends nothing. Choose **Rank one run** before typing, type **blue river** promptly and finish. Cancel keeps the run private. A new ticket is needed every time. Retry last save touches only IndexedDB. Upload failure never rolls back progress. Use Refresh top 20 to compare both profiles.
+3. Expand Private removal receipts and copy the receipt somewhere private before leaving. Paste it to remove the result. This capability is not a login. Reload loses it. A lost response can mean a committed score without a receipt; use operator removal. Do not put receipts in URLs, logs, backups of progress or support messages.
+
+`river-1:position-1` awards the integer percentage of positional matches for exactly ten code points. This is a test rule only. The server signs the board, start milliseconds and random nonce for two minutes. It accepts only compact JSON with the ticket and integer entered, matching and elapsedMs totals (512 bytes maximum). It rejects mismatched time and withholds implausibly fast runs or long start delays. Believable invented totals are still possible. Ties use nonce order. Independent draws from eight reviewed animal names plus a random number may coincide; no alias identifies a user.
+
+**Local operations.** Only the database operator can take down a result without its receipt. There is no HTTP admin route. In the isolated local database, identify the exact nonce by board, alias and score; resolve ambiguous matches before acting. Use the local execute command above with the following SQL and the selected nonce. Never delete a live replay guard:
+
+```sql
+UPDATE ranked_run SET board=NULL, score=NULL, alias=NULL, receipt_hash=NULL,
+  expires=ticket_end WHERE nonce='REPLACE_WITH_SELECTED_NONCE';
+```
+
+Retain only the removed nonce in a restricted, independent recovery list through the database recovery window. Include receipt removals by comparing the pre-restore live set to the restored set while closed. If the live set or removal history is incomplete, discard all restored diagnostic results. Stop the local Worker before restoring, close the restored database switch, reapply takedowns, purge expired rows, verify the public selection and restart with a fresh key before enabling. Never reopen a snapshot as-is. For disposable rehearsals the safe fallback is `UPDATE ranking_gate SET enabled=0; DELETE FROM ranked_run;` with the Worker stopped. Do not use that fallback for real data. An independently durable deletion process is a prerequisite for public recovery.
+
+Reads exclude expired entries immediately. The scheduled handler purges every 15 minutes under the configured cron; Wrangler development rehearses it manually at `/__scheduled`. Results expire after 30 days; removed and withheld nonce guards expire at ticket timeout. Inspect `SELECT operation,minute,requests FROM ranking_budget` for aggregate usage only. Fixed global minute limits are 30 starts, 60 finishes, 120 reads and 30 removals. They protect the rehearsal without fingerprinting but can block everyone and still cost database requests. Keep request tracing off. Inspect the top query with `EXPLAIN QUERY PLAN` for `top_runs`. Simulate quota loss and check that refresh clears stale results and unconfirmed uploads leave local saves intact.
+
+## Production deployments
+
+GitHub Actions runs `npm ci` and `npm run check` for pull requests targeting `main` and for pushes to `main`. Pull requests run independently without deployment credentials. Only main pushes apply pending remote D1 migrations and then deploy the checked assets and Worker to `typing-game-production`.
+
+Review every merge as a release. While one main run is active, GitHub keeps only the newest push waiting. A newer push cancels the previous pending run, not the active run, so it cannot interrupt a migration or deployment.
+
+Set the Actions repository variable `CLOUDFLARE_ACCOUNT_ID` and repository secret `CLOUDFLARE_API_TOKEN` for the hosting account only (Workers Scripts Edit and D1 Edit). The workflow does not configure DNS or attach the custom domain. Keep online features off until the release checklist clears them.
+
+Check **Actions → Check and deploy** for failures. A failed check or migration stops deployment. Migrations can outlive a failed deployment, so keep them compatible with the previous Worker. Fix forward on `main` or rerun only the latest main push after resolving a transient failure. The Worker deployment message records the source commit.
+
+## Release checklist — not authorization to publish
+
+1. **Static practice.** Check the [hosting and privacy notes](../PRIVACY.md) against the release. Verify the privacy link, confirm that typing sends nothing and keep request logging, tracing and tracking off. Review data handling and applicable permissions separately before changing local saves or enabling sync or rankings.
+2. **Private rehearsal.** With separate approval, provision distinct staging and production Workers and secrets. Verify each D1 ID in `wrangler.jsonc` against its environment; no routes exist yet. Protect the staging hostname with deny-by-default Cloudflare Access before attaching it. Check anonymous denial, including API and asset paths. Keep workers.dev and preview URLs disabled in both environments. Rehearse migrations on disposable data and both dry runs. Test two browsers, private file restore, duplicate runs, invalid submissions, tied ranks, deletion, expiry, offline practice and quota failure. Inspect requests and storage for unexpected text, identifiers and secrets. Never copy real records to staging.
+3. **Capacity and recovery.** Recheck [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [limits](https://developers.cloudflare.com/d1/platform/limits/). Planning assumptions for Free: 100,000 Worker requests/day, 10 ms CPU per invocation, 5 million rows read and 100,000 written/day, 500 MB per database and 5 GB total. Measure reads, index writes and CPU under load, alert before exhaustion and throttle abuse. Disable ranking first on overload; never claim an unconfirmed upload succeeded. Review any paid change separately.
+4. **Address.** Check availability and quote initial registration, renewal and auto-renew terms. The owner chooses the name and approves the exact purchase, sign-in, payment and verification. Activate the Cloudflare zone and verify authoritative DNS, preserving existing records. After launch approval attach the apex as a Worker Custom Domain for managed DNS and TLS. Configure proxied www DNS and certificate coverage, then a permanent edge redirect from www and HTTP to the single HTTPS apex, preserving path and query. Verify DNS, certificate chains, no redirect loops and no bypass before allowing saves. Browser storage is origin-specific; transfer by file, not by switching hosts.
+5. **Rollout.** Record the previous Worker version, compatible schema and [D1 recovery point](https://developers.cloudflare.com/d1/reference/time-travel/). Use additive migrations first. Release the approved build with ranking disabled. Verify headers, practice, saves and redirects externally. Enable ranking only after independent review, privacy clearance and explicit approval. Show only rank, approved generated alias and score for at most 30 days. Monitor aggregate errors and quotas. On failure close ranking, roll back code separately and verify practice. Restore data only if necessary within the confirmed recovery window (plan for seven days on Free); keep the release gate closed, replay removals and purge expired entries before reopening.
+
+## Ninja Signs (local level 8)
+
+Run `npx --no-install vite --host 127.0.0.1` and open `/ninja-signs.html`. Try J–N–J or skip the warm-up. Type or tap `he`, `hi`, `th`, `er`, `ou`, `in` without separators. The wind move needs all six signs, not speed or perfect accuracy. Replay starts at `he`.
+
+`src/ninja-signs/main.ts` exports `mount(root, hooks)` and returns cleanup. The journey handles practice and replay by default. `onCue('jnj')` identifies the return cue; `warmup: true` adds the standalone exercise. `onRepeatedMiss(key, position)` reports the second miss at a zero-based position. `onFinish({positions, firstTries})` reports the full round once, excluding warm-up. No results are saved by the standalone page.
