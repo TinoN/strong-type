@@ -18,7 +18,7 @@
       "preview_urls": false,
       "observability": { "enabled": false },
       "d1_databases": [
-        { "binding": "DB", "database_name": "typing-staging", "database_id": "replace-with-staging-id", "remote": false }
+        { "binding": "DB", "database_name": "typing-staging", "database_id": "61922002-8083-4881-8d3d-789902dfe133", "remote": false }
       ]
     },
     "production": {
@@ -27,7 +27,7 @@
       "preview_urls": false,
       "observability": { "enabled": false },
       "d1_databases": [
-        { "binding": "DB", "database_name": "typing-production", "database_id": "replace-with-production-id", "remote": false }
+        { "binding": "DB", "database_name": "typing-production", "database_id": "e64b05de-e892-4e7f-82e5-f060f3c8f91a", "remote": false }
       ]
     }
   }
