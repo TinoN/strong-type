@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fishing Pier · Stage 3</title>
+    <script type="module" src="/src/fishing-pier/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <div class="fpMount"></div>
+      <div class="fpScene">
+        <canvas
+          width="1500"
+          height="520"
+          role="img"
+          aria-label="A capybara in a flowered hat holds a bamboo rod over a fish shadow just off a wooden island pier."
+        ></canvas>
+        <button type="button" class="fpAgain" hidden>Cast again</button>
+      </div>
+      <div class="fpStatus" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="fpControls" aria-label="Fishing round settings">
+        <div class="fpGroup" role="group" aria-label="Catches per round">
+          <span>Catches</span>
+          <div class="fpSwitch">
+            <button type="button" data-goal="3" aria-pressed="false">3</button
+            ><button type="button" data-goal="5" aria-pressed="true">5</button
+            ><button type="button" data-goal="9" aria-pressed="false">9</button>
+          </div>
+        </div>
+        <div class="fpGroup" role="group" aria-label="Word order">
+          <span>Words</span>
+          <div class="fpSwitch">
+            <button type="button" data-order="mixed" aria-pressed="true">Mixed</button
+            ><button type="button" data-order="shortest-first" aria-pressed="false">
+              Shortest first
+            </button>
+          </div>
+        </div>
+        <button type="button" class="fpReset">
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+          >
+            <path d="M2 2v4h4M2.3 6a6 6 0 1 1 .4 5" /></svg
+          >Restart
+        </button>
+      </div>
+    </main>
+  </body>
+</html>

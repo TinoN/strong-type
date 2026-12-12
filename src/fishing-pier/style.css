@@ -1,0 +1,152 @@
+main [hidden] {
+  display: none;
+}
+.fpScene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #60dbdd;
+}
+.fpScene canvas {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.focus-hint {
+  white-space: nowrap;
+  pointer-events: none;
+  max-width: 97%;
+}
+.how-to {
+  font:
+    500 14px/1.35 Fredoka,
+    sans-serif;
+  color: #3a4e53;
+  text-align: center;
+  margin: 12px 0 8px;
+}
+.fpControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 9px 20px;
+  margin: 14px 0 8px;
+  font-size: 14px;
+  letter-spacing: 0;
+  color: #233d42;
+}
+.fpGroup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.fpSwitch {
+  display: inline-flex;
+  gap: 1px;
+  padding: 3px;
+  border-radius: 20px;
+  background: #dceee7;
+  box-shadow: inset 0 1px 2px #273f3b1f;
+}
+button {
+  display: inline-flex;
+  width: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  outline-offset: 2px;
+  background: transparent;
+  box-shadow: none;
+  padding: 5px 11px;
+  margin: 0;
+  min-width: 30px;
+  min-height: 28px;
+  border-radius: 18px;
+  color: #265551;
+  font:
+    550 14px/18px Fredoka,
+    sans-serif;
+  letter-spacing: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  appearance: none;
+  text-transform: none;
+}
+button[aria-pressed='true'] {
+  color: white;
+  background: #17675f;
+  box-shadow: 0 1px 2px #0f353736;
+}
+button:focus-visible {
+  outline: 3px solid #a685ff;
+}
+button:hover {
+  box-shadow: inset 0 0 0 1.5px #529b8a;
+}
+button.fpReset {
+  padding: 7px 14px;
+  color: #5c462b;
+  min-height: 34px;
+  background: #ffe5ab;
+}
+button.fpReset svg {
+  margin: 0;
+  width: 15px;
+  height: 15px;
+  display: block;
+  flex: none;
+  color: inherit;
+  fill: none;
+  stroke: currentColor;
+}
+.fpDone .focus-hint {
+  display: none;
+}
+.fpAgain {
+  display: block;
+  position: absolute;
+  top: 78%;
+  left: 70%;
+  transform: translateX(-50%);
+  padding: 0.75cqw 2.6cqw;
+  min-height: unset;
+  min-width: unset;
+  line-height: 1.12;
+  font-size: max(11px, 2.62cqw);
+  z-index: 1;
+  font-weight: 600;
+  background: #137166;
+  color: white;
+  box-shadow: 0 0.37cqw #0a5048;
+  white-space: nowrap;
+}
+.fpAgain:hover {
+  background: #148879;
+  color: white;
+  box-shadow: 0 0.37cqw #0a5048;
+}
+.fpAgain:focus-visible {
+  outline-offset: 0;
+}
+.fpStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container (width < 510px) {
+  .focus-hint {
+    left: 39%;
+    bottom: 3%;
+    white-space: normal;
+    text-align: center;
+    max-width: 59%;
+    padding: 1.1cqw 2cqw;
+  }
+}
