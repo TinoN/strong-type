@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lawn Guard · Strong Type</title>
+    <link rel="icon" href="/blank.svg" />
+    <script type="module" src="/src/lawn-guard/main.ts"></script>
+  </head>
+  <body class="lawn">
+    <main></main>
+    <div class="lg-tools" role="group" aria-label="Round setup. Changing a setting starts a new round.">
+      <div role="group" aria-label="Letters per word">
+        <span>Letters per word</span>
+        <button type="button" data-field="lettersPerWord" data-value="3">3</button>
+        <button type="button" data-field="lettersPerWord" data-value="4">4</button>
+        <button type="button" data-field="lettersPerWord" data-value="5">5</button>
+      </div>
+      <div role="group" aria-label="Words per round">
+        <span>Words per round</span>
+        <button type="button" data-field="wordsPerRound" data-value="5">5</button>
+        <button type="button" data-field="wordsPerRound" data-value="10">10</button>
+      </div>
+      <button type="button" class="lg-reset">Restart</button>
+    </div>
+    <footer><a href="/">Keyboard check</a></footer>
+  </body>
+</html>

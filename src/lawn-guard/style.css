@@ -1,0 +1,168 @@
+.lawn {
+  min-height: 100vh;
+  container-type: inline-size;
+}
+.lawn .deck * {
+  box-sizing: border-box;
+}
+.lawn svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  overflow: hidden;
+}
+.lawn .lg-stage {
+  position: absolute;
+  inset: 0;
+}
+.lawn .lg-stage.over + .focus-hint,
+.lawn [hidden] {
+  display: none !important;
+}
+.lawn .lg-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px 25px;
+  flex-wrap: wrap;
+  padding: 5px 10px 9px;
+  color: inherit;
+  font-size: 15px;
+}
+.lawn .lg-tools > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.lawn .lg-tools span {
+  margin-right: 5px;
+}
+.lawn button {
+  margin: 0;
+  cursor: pointer;
+  font:
+    550 15px/1.1 Fredoka,
+    sans-serif;
+  min-width: 34px;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid #aeabcd;
+  border-radius: 9px;
+  color: inherit;
+  background: white;
+  box-shadow: none;
+}
+.lawn button[aria-pressed='true'] {
+  background: #345d1a;
+  color: #fff9d7;
+  border-color: #457329;
+  box-shadow: inset 0 -2px #1f3810;
+}
+.lawn button:hover {
+  filter: brightness(1.14);
+  outline: 1px solid #aeabcd;
+}
+.lawn button:focus-visible {
+  outline: 2px solid #463397;
+  outline-offset: 1px;
+}
+.lawn .lg-finish {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 47%;
+  padding: 1.25cqw 2cqw 1.7cqw;
+  background:
+    radial-gradient(ellipse at 14% 0%, #ac602c61, transparent 70%),
+    repeating-linear-gradient(179deg, #e095390e 0 1px, transparent 2px 12px),
+    linear-gradient(#783a1a, #4a260e);
+  border: 0.56cqw solid #311e10;
+  box-shadow:
+    inset 0 0 0 0.36cqw #edae66,
+    0 1cqw 0 #3318035e;
+  border-radius: 2.2cqw;
+  color: #fff7db;
+  text-align: center;
+  white-space: nowrap;
+  cursor: default;
+}
+.lawn .lg-finish:before,
+.lawn .lg-finish:after {
+  content: '';
+  position: absolute;
+  top: 1.2cqw;
+  width: 1.1cqw;
+  height: 1.1cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff5b2, #eea539 35%, #7c3a0d 70%);
+  border: 1px solid #48230f;
+}
+.lawn .lg-finish:before {
+  left: 1.2cqw;
+}
+.lawn .lg-finish:after {
+  right: 1.2cqw;
+}
+.lawn .lg-finish strong {
+  font:
+    700 4.6cqw/1.15 Fredoka,
+    sans-serif;
+  color: #ffea6d;
+  text-shadow: 0 0.4cqw #331805;
+  display: block;
+}
+.lawn .lg-finish span {
+  display: block;
+  margin: 0.7cqw 0 1.2cqw;
+  font-size: 2.42cqw;
+}
+.lawn .lg-finish button {
+  color: #2b3110;
+  border: 0.32cqw solid #2c2811;
+  background: linear-gradient(#edff83, #9fce32);
+  font-size: 2.4cqw;
+  min-height: 0;
+  padding: 0.8cqw 1.6cqw;
+  box-shadow: 0 0.4cqw #341906;
+  margin: 0 0.45cqw;
+}
+.lawn .how-to {
+  margin: 9px 0 4px;
+  font:
+    500 15px/1.4 Fredoka,
+    sans-serif;
+  text-align: center;
+  color: inherit;
+}
+
+.lawn .focus-hint {
+  pointer-events: none;
+  text-align: center;
+  max-width: 41%;
+  margin-right: 11%;
+  white-space: normal;
+}
+
+@container (width<500px) {
+  .lawn .deck {
+    padding: 6px 6px 0;
+  }
+  .lawn .lg-tools {
+    gap: 6px 10px;
+    font-size: 13px;
+  }
+  .lawn button {
+    font-size: 13px;
+    min-width: 25px;
+    padding: 4px 7px;
+  }
+  .lawn .lg-finish {
+    min-width: 65%;
+  }
+  .lawn .lg-finish span,
+  .lawn .lg-finish button {
+    font-size: 3.1cqw;
+  }
+}
