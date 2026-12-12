@@ -1,0 +1,22 @@
+@font-face {
+  font-family: Fredoka;
+  src: url('/fonts/fredoka-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+body {
+  margin: 0;
+  color: #323153;
+  background: #efeffb;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+main { max-width: 42rem; margin: auto; padding: 2rem 1.25rem; }
+a { color: #463397; font-weight: 600; text-underline-offset: .2em; overflow-wrap: anywhere; }
+h1, h2, .lead { font-family: Fredoka, sans-serif; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 6vw, 2.75rem); margin: 1.5rem 0 .75rem; }
+h2 { font-size: 1.45rem; margin: 1.5rem 0 .5rem; }
+.lead { font-size: 1.25rem; font-weight: 500; color: #463397; }
+p { margin: .6rem 0; }
+section { margin-top: 1.5rem; padding: 1.25rem; background: white; border-radius: 1rem; }
+section h2 { margin-top: 0; }
+section p:last-child { margin-bottom: 0; }
