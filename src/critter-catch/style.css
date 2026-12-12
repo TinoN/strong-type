@@ -1,0 +1,73 @@
+.critter-catch { text-align: center; padding-bottom: 20px; }
+.cc-field {
+  position: absolute;
+  inset: 0;
+  background: url('./clearing.png') center / cover;
+  image-rendering: pixelated;
+  font: bold 3.3cqw/1 monospace;
+  text-shadow: .22cqw .22cqw #d7bea1;
+  color: #28223e;
+}
+.cc-creature { position: absolute; top: 4.62%; left: 61.07%; width: 21.87%; }
+.cc-bubble {
+  position: absolute;
+  inset: 27.69% auto auto 38.13%;
+  width: 18.4%;
+  height: 31.54%;
+  background: url('./bubble.png') center / contain no-repeat;
+}
+.cc-label, .cc-count {
+  position: absolute;
+  background: #fffbdc;
+  border: .54cqw solid #28223e;
+  box-shadow: inset 0 0 0 .32cqw #588993;
+  border-radius: 1.7cqw;
+  padding: 1cqw 1.6cqw;
+}
+.cc-label {
+  left: 3%; top: 8%; width: 30%;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  justify-content: space-between;
+  row-gap: .75cqw;
+}
+.cc-label span { font-size: 2.55cqw; }
+.cc-label div { grid-column: 1 / -1; background: #465965; padding: .25cqw; }
+.cc-label i { display: block; height: .6cqw; background: linear-gradient(#9dff81 50%, #3cc879 50%); }
+.cc-count { right: 3%; bottom: 6%; font-size: 2.95cqw; }
+.critter-catch .focus-hint { bottom: 1%; }
+.critter-catch ol {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 0 14px;
+  padding: 0;
+}
+.critter-catch li {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  min-height: 66px;
+  font-size: clamp(12px, 3vw, 16px);
+  background: #fffbdc;
+  border: 2px solid #263755;
+  box-shadow: 0 3px #588993;
+  border-radius: 8px;
+}
+.critter-catch li img { width: 44px; image-rendering: pixelated; }
+.critter-catch button {
+  padding: 10px 14px;
+  font: inherit;
+  color: white;
+  background: #263755;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.critter-catch.cc-done .focus-hint { display: none; }
+@container (width < 500px) {
+  .critter-catch .focus-hint { left: 2%; }
+  .cc-label { width: 33%; }
+  .cc-label span, .cc-count { font-size: 3.5cqw; }
+}
