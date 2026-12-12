@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spell Duel · Strong Type</title>
+    <link rel="icon" href="/blank.svg" />
+    <script type="module" src="/src/spell-duel/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <div class="playground"></div>
+      <div class="duel-art">
+        <img
+          src="/src/spell-duel/duel.png"
+          alt="Two students in dark robes aim glowing wands over a stone balcony, with amber windows in the towers behind them."
+          width="2250"
+          height="780"
+        />
+        <canvas width="1500" height="520" aria-hidden="true"></canvas>
+        <div class="cast-count">Spell 1 of 3</div>
+        <div class="seals" aria-hidden="true"></div>
+        <div class="incant" hidden></div>
+        <div class="outcome" role="status" hidden>
+          <b>Duel won</b><span class="points"></span><span class="replay"></span>
+        </div>
+      </div>
+      <div class="duel-tools">
+        <div class="group" role="group" aria-label="Spellbook">
+          <span>Spellbook</span>
+          <button type="button" data-setting="spellbook" data-value="words">Words</button>
+          <button type="button" data-setting="spellbook" data-value="phrases">Phrases</button>
+        </div>
+        <div class="group" role="group" aria-label="Spells per duel">
+          <span>Spells</span>
+          <button type="button" data-setting="spellsPerDuel" data-value="1">1</button>
+          <button type="button" data-setting="spellsPerDuel" data-value="3">3</button>
+          <button type="button" data-setting="spellsPerDuel" data-value="5">5</button>
+        </div>
+        <button type="button" class="restart">Restart</button>
+      </div>
+    </main>
+  </body>
+</html>
