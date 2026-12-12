@@ -47,13 +47,15 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     const content = document.createElement('div')
     content.className = 'crew-panel'
     const deck = mountDeck(stage, {
-      name: 'Crew Tasks', tint: '#30293e', content,
+      name: 'Crew Tasks', tint: '#30293e', content, sound: 'crew-tasks',
       howTo: 'Type the lit key or tap it on the keyboard. Finish all six codes to connect the wires.',
       onKey(key) {
         if (!active || !content.isConnected) return
+        const index = run.index
         const correct = run.press(key)
         if (correct === undefined) return
         deck.feedback(key, correct)
+        if (run.finished || run.index !== index) deck.payoff()
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
           for (const animation of stage.getAnimations({ subtree: true })) animation.cancel()
         }

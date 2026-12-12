@@ -27,6 +27,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   const deck = mountDeck(root, {
     name: 'Beam Clash',
     tint: '#30234a',
+    sound: 'beam-clash',
     content: arena,
     howTo: 'Type the four bursts or tap the keys below. Take your time. Quick hits earn bonus points.',
     exact: { onShift(active) {
@@ -36,9 +37,11 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     } },
     onKey(key) {
       if (disposed || !document.hasFocus()) return
+      const banked = round.banked
       const hit = round.press(key, performance.now())
       if (hit === undefined) return
       deck.feedback(key, hit)
+      if (round.banked !== banked) deck.payoff()
       draw()
       if (round.won) hooks.onFinish?.({ positions, firstTries: round.firstTries })
       else if (hit) hooks.onCue?.(round.target!)

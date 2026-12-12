@@ -1,6 +1,8 @@
 import { mountDeck } from '../deck'
 import { baseKey, needsShift, fingerFor } from '../keyboard'
 import { positionScore } from './progress.ts'
+import { sound } from '../sound'
+import { controls } from '../sound/cues'
 
 const fingers = ['Left little', 'Left ring', 'Left middle', 'Left index', 'Left thumb',
   'Right thumb', 'Right index', 'Right middle', 'Right ring', 'Right little']
@@ -90,6 +92,8 @@ export function practice(host: HTMLElement, groups: string[], exact: boolean, di
         done.textContent = difficult ? 'Two first tries. Nicely done!' : 'Warm-up complete. Ready to play?'
         words.replaceChildren(done)
         deck.show(text, text.length, streak, hits, attempts)
+        // One soft completion for the whole exercise, never a note per letter.
+        sound.play(controls.warmed)
         lesson.onDone?.()
       }
     },

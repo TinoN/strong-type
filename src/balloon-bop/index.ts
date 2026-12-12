@@ -39,7 +39,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   let active = true
   let press: Animation | undefined
   const deck = mountDeck(game.querySelector('.bop-play')!, {
-    content, name: 'Balloon Bop', tint: '#385876', onKey,
+    content, name: 'Balloon Bop', tint: '#385876', onKey, sound: 'balloon-bop',
     howTo: 'Feel the bumps. Left index on F, right index on J. Type or tap the lit key, then lift. No Shift needed.',
     onFocus(focused) {
       if (hits === round.length && !drill) return
@@ -122,7 +122,10 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     move(key)
     show(target() === key ? `Lift, then tap ${key.toUpperCase()} again.` : '')
     if (hits === 1) hooks.onFirstUse?.('j')
-    if (hits === round.length) hooks.onFinish?.({ positions: hits, firstTries })
+    if (hits === round.length) {
+      deck.payoff()
+      hooks.onFinish?.({ positions: hits, firstTries })
+    }
   }
 
   action.onclick = () => {

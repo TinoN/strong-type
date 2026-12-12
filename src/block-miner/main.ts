@@ -29,7 +29,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   let layer = 0, cursor = 0, positions = 0, firstTries = 0, misses = 0, attempts = 0, streak = 0
   let active = true
   const deck = mountDeck(root, {
-    name: 'Block Miner', tint: '#242729', content: field,
+    name: 'Block Miner', tint: '#242729', content: field, sound: 'block-miner',
     howTo: 'Type the gold block or tap its key below. Take your time. A miss leaves the block in place.',
     onKey(key) {
       if (!active) return
@@ -49,6 +49,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
         block.className = 'mined'
         cursor++
         if (cursor === layers[layer]!.length) {
+          deck.payoff()
           layer++
           cursor = 0
           reveal()

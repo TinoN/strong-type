@@ -19,6 +19,7 @@ const deck = mountDeck(find('.lrGame'), {
   content: canvas,
   howTo: 'Type or tap the lit key. Correct misses in place. There’s no timer, and speed only adds points.',
   onKey: type,
+  sound: 'lane-runner',
   onFocus(active) {
     if (!active) last = null
   },
@@ -82,6 +83,7 @@ function type(ch: string) {
     run.fast += bonus
     if (!run.dirty) run.clean++
     run.pos++
+    if (run.pos === run.seq.length) deck.payoff()
     run.streak++
     run.dirty = false
     last = start

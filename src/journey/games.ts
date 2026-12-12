@@ -1,5 +1,6 @@
 import type { Game, Hooks } from './index'
 import { route, type Level } from './route'
+import { sound } from '../sound'
 
 export type RoundFrame = HTMLIFrameElement & {
   round?: { level: Level; hooks: Hooks; practice: boolean; cleanup?: () => void }
@@ -20,6 +21,7 @@ function mount(level: Level, entry: string): Game {
     host.replaceChildren(frame)
     return () => {
       frame.round?.cleanup?.()
+      sound.endScene()
       delete frame.round
       frame.remove()
     }

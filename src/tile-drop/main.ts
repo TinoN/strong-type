@@ -14,6 +14,7 @@ const game = mountDeck(mount, {
   howTo: 'Type the letter on the tile or tap its lit key. Take as long as you like.',
   onKey: input,
   onFocus: focusChanged,
+  sound: 'tile-drop',
 })
 const screen = mount.querySelector<HTMLElement>('.screen')!
 const action = root.querySelector('.td-replay')!,
@@ -128,6 +129,8 @@ function input(ch: string) {
       rows++
     }
     anim = { type: 'fall', previous, tile, cleared, t }
+    // A cleared row and the last piece lock flush; every other piece only slides in.
+    if (cleared || hits === pieces.length) game.payoff()
     if (hits === pieces.length) {
       action.textContent = 'Play again'
       start = null

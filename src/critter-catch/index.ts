@@ -37,7 +37,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   const bubble = scene.querySelector<HTMLElement>('.cc-bubble')!
   const deck = mountDeck(game, {
     name: 'Critter Catch', tint: '#263755', content: scene,
-    howTo: instructions, onKey,
+    howTo: instructions, onKey, sound: 'critter-catch',
   })
   const screen = game.querySelector<HTMLElement>('.screen')!
   const message = game.querySelector('.how-to')!
@@ -125,6 +125,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     streak++
     cursor++
     if (cursor === name.length) {
+      deck.payoff()
       fillPage(caught, name)
       caught++
       if (!reduced.matches) bubble.animate([

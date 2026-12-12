@@ -75,12 +75,14 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   const { content, paint } = arena()
   let run = new InkRun()
   const deck = mountDeck(host, {
-    name: 'Ink Turf', tint: '#261e34', content,
+    name: 'Ink Turf', tint: '#261e34', content, sound: 'ink-turf',
     howTo: 'Paint all 26 letters pink. Type the bright part. Press Space for each ␣. Rest anytime.',
     onKey(key) {
       const hit = run.press(key)
       if (hit === undefined) return
       deck.feedback(key, hit)
+      // Each finished word lands its paint on the turf.
+      if (hit && key !== ' ' && (!run.next || run.next === ' ')) deck.payoff()
       draw()
       if (!run.next) hooks.onFinish?.({ positions: run.cursor, firstTries: run.firstTries })
       else if (run.misses === 2) hooks.onRepeatedMiss?.(run.next)

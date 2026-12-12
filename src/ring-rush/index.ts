@@ -40,7 +40,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   let shifted = false
   const seen = new Set<string>()
   const deck = mountDeck(game, {
-    name: 'Ring Rush', tint: '#1b267d', content: field,
+    name: 'Ring Rush', tint: '#1b267d', content: field, sound: 'ring-rush',
     howTo: 'Copy each ring in lowercase. Take your time. A miss resets only the chain.',
     exact: { onShift(active) { shifted = active; guide() } },
     onKey: type,
@@ -136,6 +136,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     positions++
     streak++
     cursor++
+    if (cursor === text.length) deck.payoff()
     if (cursor === text.length && round + 1 < prompts.length) {
       round++
       cursor = 0

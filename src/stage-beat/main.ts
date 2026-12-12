@@ -61,7 +61,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   }
 
   const deck = mountDeck(game, {
-    name: 'Stage Beat', tint: '#24104e', content: stage, onKey: press, onFocus: focus,
+    name: 'Stage Beat', tint: '#24104e', content: stage, onKey: press, onFocus: focus, sound: 'stage-beat',
     howTo: 'Click the stage and type the gold key, or tap the keyboard. Late works too. The beat only adds a bonus.',
   })
   const screen = game.querySelector<HTMLElement>('.screen')!
@@ -133,6 +133,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     streak++
     hits++
     if (++cursor === text().length) {
+      deck.payoff()
       phrase++
       cursor = 0
     }

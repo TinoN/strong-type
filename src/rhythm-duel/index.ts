@@ -1,4 +1,5 @@
 import { mountDeck } from '../deck'
+import { sound as engine } from '../sound'
 import stage from './stage.html?raw'
 import './style.css'
 
@@ -206,7 +207,8 @@ export function mount(
     if (!settings.soundOn || audioFailed) return
     try {
       if (!ctx) {
-        ctx = new AudioContext()
+        ctx = engine.context()
+        if (!ctx) throw Error('No audio')
         noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.2), ctx.sampleRate)
         const n = noise.getChannelData(0)
         for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1
@@ -219,7 +221,8 @@ export function mount(
       if (!mix) {
         mix = ctx.createGain()
         mix.gain.value = 0.48
-        mix.connect(ctx.destination)
+        // The shared master mute and volume reach the duel's own voices too.
+        mix.connect(engine.output()!)
       }
     } catch {
       audioFailed = true

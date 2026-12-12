@@ -8,6 +8,8 @@ import { demonstrate, label, movement, practice } from './coach'
 import { chapterArt, finales, icon, islandOf, islands, settingOf, wings } from './art.ts'
 import type { Icon } from './art.ts'
 import { confetti, count, glide, motion, play as animate, spring } from './fx.ts'
+import { sound, soundControl } from '../sound'
+import { controls, finish as medalCues } from '../sound/cues'
 import './stage.css'
 
 export type Hooks = {
@@ -99,7 +101,15 @@ export async function mountJourney(root: HTMLElement, games: Games) {
   const fx = confetti(stage.querySelector('canvas')!)
   const mapButton = button('Map', () => map(), 'sky-act sky-back', 'map')
   start.prepend(mapButton)
-  keysButton.onclick = () => collection()
+  keysButton.onclick = () => {
+    sound.play(controls.select)
+    collection()
+  }
+  stage.querySelector('.sky-wallet')!.prepend(soundControl('sky-sound'))
+  const tapped = (then: () => void) => () => {
+    sound.play(controls.select)
+    then()
+  }
 
   function wallet(keys = skillCount(progress)) {
     keysButton.querySelector('b')!.textContent = String(keys)
@@ -129,6 +139,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     holding?.()
     generation++
     fx.clear()
+    sound.cancel('finish')
     const old = current
     current = { element, dispose, origin }
     const from = view.getBoundingClientRect().height
@@ -254,7 +265,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       stop.append(markLabel)
       const best = progress.best[level.id]
       stop.setAttribute('aria-label', `Game ${route.indexOf(level) + 1}, ${level.name}, ${done ? `replay, best ${best} of ${level.positions}` : up ? 'up next' : 'locked'}`)
-      stop.onclick = () => lesson(level, 'push')
+      stop.onclick = tapped(() => lesson(level, 'push'))
       scene.append(stop)
     }
     const browse = (to: number) => () => map(to, 'fade')
@@ -279,9 +290,9 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     dock.append(text)
     if (next) {
       const free = button('Free practice', () => play(next, true), 'sky-act')
-      const go = button(Object.keys(progress.best).length ? 'Continue' : 'Start', () => lesson(next, 'push'), 'sky-act sky-primary', 'play')
+      const go = button(Object.keys(progress.best).length ? 'Continue' : 'Start', tapped(() => lesson(next, 'push')), 'sky-act sky-primary', 'play')
       dock.append(free, go)
-    } else dock.append(button('Replay Beam Clash', () => lesson(focus, 'push'), 'sky-act sky-primary', 'retry'))
+    } else dock.append(button('Replay Beam Clash', tapped(() => lesson(focus, 'push')), 'sky-act sky-primary', 'retry'))
     element.append(dock)
     const links = node('div', '', 'sky-links')
     links.append(button('Keyboard check', checkKeyboard, 'sky-link'))
@@ -568,6 +579,8 @@ export async function mountJourney(root: HTMLElement, games: Games) {
 
     value.textContent = `0 / ${total}`
     const t = motion() ? 300 : 0
+    // The medal's sounds follow the choreography below; the score counts silently.
+    for (const cue of medalCues(!!key, motion())) sound.play(cue.score, { tag: 'finish', delay: cue.at })
     const stop: (() => void)[] = []
     stop.push(count(500, t + 420, k => { value.textContent = `${Math.round(result.firstTries * k)} / ${total}` }))
     if (motion()) {
@@ -630,6 +643,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       for (const animation of [...stage.getAnimations({ subtree: true }), ...veil.getAnimations({ subtree: true })]) animation.finish()
       stop.forEach(halt => halt())
       fx.clear()
+      sound.cancel('finish')
       size()
       cleanupHurry()
     }
@@ -653,6 +667,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
   function travel(level: Level) {
     // Ignore a second Next press: the outgoing view takes no input once the move starts.
     if (current) current.element.inert = true
+    sound.play(controls.travel)
     if (!motion()) return lesson(level, 'none')
     skip?.()
     const chapter = chapterOf(level)
@@ -747,7 +762,10 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     detail.setAttribute('aria-live', 'polite')
     const tiles = skills.map(skill => {
       const games = progress.skills[skill.id] ?? []
-      const tile = button('', () => select(skill.id), 'sky-tile')
+      const tile = button('', () => {
+        sound.play(controls.select)
+        select(skill.id)
+      }, 'sky-tile')
       tile.innerHTML = `${icon(games.length === 2 ? 'key' : 'lock')}<span></span><b>${games.length}/2</b>`
       tile.querySelector('span')!.textContent = skill.name
       tile.dataset.count = String(games.length)
@@ -819,6 +837,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     holding?.()
     current?.dispose?.()
     fx.clear()
+    sound.cancel(undefined, true)
     stage.remove()
     warning.remove()
   }

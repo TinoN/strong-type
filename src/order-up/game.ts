@@ -40,6 +40,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   const deck = mountDeck(board, {
     name: 'Order Up',
     tint: '#085063',
+    sound: 'order-up',
     content: diner,
     howTo: 'Copy each ticket exactly. Hold Shift for the lit key, or tap Shift once on the drawn keyboard.',
     exact: { onShift(active) {
@@ -109,6 +110,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     hits++
     streak++
     if (++cursor === order.length) {
+      deck.payoff()
       index++
       cursor = 0
     }

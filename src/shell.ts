@@ -1,4 +1,6 @@
 import { mountDeck } from './deck'
+import { sound } from './sound'
+import { controls } from './sound/cues'
 
 export function mount(main: HTMLElement) {
   const title = document.createElement('h1')
@@ -16,6 +18,8 @@ export function mount(main: HTMLElement) {
       attempts++
       if (correct) {
         cursor = (cursor + 1) % text.length
+        // A quiet tap each time the title repeats; letters stay silent.
+        if (!cursor) sound.play(controls.repeat)
         streak++
         hits++
       } else {

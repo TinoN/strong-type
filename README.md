@@ -20,6 +20,7 @@ Finished games, best first-try counts and Skill Keys are saved in your browser's
 - **Coaching where you stumble** - warm-ups and every game show the full keyboard with both guide hands, light the next key and name the finger to use, and a second miss at the same position opens a short drill.
 - **Skill Keys** - twelve keys, from F & J to Mixed typing. Get a key's pattern right on the first try in two different games to earn it; each warm-up names one key to aim for. Stars and badges earned before Skill Keys stay under Records.
 - **A celebration for every finish** - the game's own ending plays, then a winged medal, first-try count and one reward land together. Any key or tap skips ahead, and reduced motion shows the same result at once.
+- **Sound for every game** - each game has its own small action and payoff sounds, synthesized in the browser, and the medal's sounds land with its animation, with a final ping only when a Skill Key reaches the wallet. The Sound switch and volume in the header are remembered in this browser.
 - **Free practice** - practice a scene with its own options at any time; it cannot unlock other games.
 - **Keyboard check** - open it from the map to type the highlighted title characters and see your streak and accuracy until you reload.
 - **Private by default** - no analytics, no tracking and no input upload. See [PRIVACY.md](PRIVACY.md).

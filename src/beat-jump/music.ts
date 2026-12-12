@@ -1,7 +1,11 @@
+import { sound } from '../sound'
+
+// The kick and jump melody keep their own switch; the shared engine's mute and volume also reach them.
 export function music(settings: { sound: boolean }) {
   let ctx: AudioContext | null = null
   function tone(hz: number, end: number, amp: number, secs: number, kind: OscillatorType = 'sine', delay = 0) {
-    if (!settings.sound || !ctx || ctx.state === 'closed') return
+    const out = sound.output()
+    if (!settings.sound || !ctx || ctx.state === 'closed' || !out) return
     const t = ctx.currentTime + delay,
       osc = ctx.createOscillator(),
       vol = ctx.createGain()
@@ -12,14 +16,14 @@ export function music(settings: { sound: boolean }) {
     vol.gain.exponentialRampToValueAtTime(amp, t + 0.009)
     vol.gain.exponentialRampToValueAtTime(0.0001, t + secs)
     osc.connect(vol)
-    vol.connect(ctx.destination)
+    vol.connect(out)
     osc.start(t)
     osc.stop(t + secs + 0.01)
   }
   function unlock() {
     if (!settings.sound) return
     try {
-      if (!ctx) ctx = new AudioContext()
+      if (!ctx) ctx = sound.context() ?? null
       if (ctx?.state === 'suspended')
         ctx.resume().catch(() => {
           ctx = null

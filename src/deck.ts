@@ -1,4 +1,6 @@
 import { baseKey, keyboard, needsShift } from './keyboard'
+import { sceneSound, sound, soundControl } from './sound'
+import type { SceneCue } from './sound/cues'
 import './deck.css'
 
 type Observer = { target(key: string, reset: boolean): void; attempt(correct: boolean): void }
@@ -16,6 +18,8 @@ type Scene = {
   onKey: (character: string) => void
   exact?: { onShift: (active: boolean) => void }
   onFocus?: (active: boolean) => void
+  // The scene's action cue plays on accepted keys; call payoff() when a key completes something.
+  sound?: SceneCue | (() => SceneCue)
 }
 
 export function mountDeck(main: HTMLElement, scene: Scene) {
@@ -60,6 +64,9 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
   screen.setAttribute('aria-label', scene.name)
   deck.querySelector('.name')!.textContent = [scene.name, scene.reference].filter(Boolean).join(' · ')
   main.querySelector('.how-to')!.textContent = scene.howTo
+  const cues = scene.sound ? sceneSound(scene.sound) : undefined
+  // A standalone page has no stage header, so its scene carries the Sound control itself.
+  if (window.parent === window && !main.closest('.sky')) main.querySelector('.how-to')!.after(soundControl('sound-standalone'))
   screen.prepend(scene.content)
   let cue: string | undefined
   let started = false
@@ -71,7 +78,10 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
   }
   focus(false)
   screen.onfocus = () => focus(true)
-  screen.onblur = () => focus(false)
+  screen.onblur = () => {
+    sound.cancel('scene')
+    focus(false)
+  }
   screen.onkeydown = event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.key.length !== 1) return
     event.preventDefault()
@@ -122,8 +132,10 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
       prompt.scrollLeft = current.offsetLeft - prompt.clientWidth / 2
       stats.textContent = `Streak ${streak}` + (attempts ? ` · ${Math.round(hits / attempts * 100)}% right` : '')
     },
+    payoff: (variant?: SceneCue) => cues?.payoff(variant),
     feedback(character: string, correct: boolean) {
       observer?.attempt(correct)
+      cues?.hit(correct)
       started = true
       hint.toggleAttribute('hidden', true)
       if (correct) cue = undefined

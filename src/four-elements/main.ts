@@ -1,4 +1,5 @@
 import { mountDeck } from '../deck'
+import type { SceneCue } from '../sound/cues'
 import './style.css'
 
 type ElementIndex = 0 | 1 | 2 | 3
@@ -634,6 +635,7 @@ function pressKey(key: string) {
   miss = false
   missAt = -1e5
   if (pos === target.text.length) {
+    deck.payoff()
     const previous = state()
     page++
     pos = 0
@@ -690,6 +692,8 @@ const deck = mountDeck(host, {
   content: view,
   onKey: pressKey,
   onFocus,
+  // Each element keeps its own material: water, stone, a dry fire crackle or wind.
+  sound: () => `four-elements:${forms[pages[Math.min(page, pages.length - 1)]!.i].id}` as SceneCue,
 })
 const screen = host.querySelector<HTMLElement>('.screen')!
 screen.addEventListener('click', () => {

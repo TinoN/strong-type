@@ -41,6 +41,7 @@ function mountLawn(main: HTMLElement) {
       'Type the gold word or pick another walker before the first key. Correct a miss right where it happened.',
     content: stage,
     onKey: play,
+    sound: 'lawn-guard',
     onFocus: () => {
       last = 0
     },
@@ -266,6 +267,7 @@ function mountLawn(main: HTMLElement) {
     const clearedWord = ++cursor === w.length
     caption.textContent = 'Keep typing. The other walkers wait for you.'
     if (clearedWord) {
+      board.payoff()
       remaining[r] = ''
       cleared++
       cursor = last = 0

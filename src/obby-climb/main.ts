@@ -45,6 +45,7 @@ const deck = mountDeck(game, {
   howTo:
     'Click the course and type the marked key, or tap it on the deck. There’s no timer. Speed only adds points.',
   onKey,
+  sound: 'obby-climb',
   onFocus(active) {
     if (!active) previous = undefined
   },
@@ -75,6 +76,7 @@ function onKey(input: string) {
     state.miss = false
     streak++
     state.hits++
+    if (state.hits === state.text.length) deck.payoff()
   } else {
     state.miss = true
     streak = 0

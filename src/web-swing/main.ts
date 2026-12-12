@@ -349,7 +349,10 @@ function onKey(ch: string) {
     hits++
     combo++
     index++
-    if (index === line.length) finishBlock(now - startedAt)
+    if (index === line.length) {
+      deck.payoff()
+      finishBlock(now - startedAt)
+    }
   } else {
     combo = 0
     miss = true
@@ -373,6 +376,7 @@ function start() {
     content: screenArt,
     onFocus: focus,
     onKey,
+    sound: 'web-swing',
   })
   update()
 }

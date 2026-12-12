@@ -75,6 +75,7 @@ const deck = mountDeck(document.querySelector<HTMLElement>('.fpMount')!, {
   howTo: directions,
   onFocus: focused,
   onKey: type,
+  sound: 'fishing-pier',
 })
 const screen = document.querySelector<HTMLElement>('.screen')!
 const instructions = document.querySelector('.how-to')!
@@ -122,6 +123,7 @@ function type(ch: string) {
     play({ kind: 'pull' })
     return
   }
+  deck.payoff()
   const seconds = Math.max(0.001, (game.elapsed + now - game.clock) / 1000)
   const points = 100 + 5 * game.personal + Math.min(20, Math.round((10 * (word.length - 1)) / seconds))
   game.score += points

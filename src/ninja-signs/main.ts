@@ -32,6 +32,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     name: 'Ninja Signs', tint: '#223636', content: scene,
     howTo: 'Type or tap one lit key at a time. Each pair makes one sign. No spaces or timer.',
     onKey: press,
+    sound: 'ninja-signs',
     onFocus(active) { game.classList.toggle('paused', !active && run.position < route.length) },
   })
   const screen = host.querySelector<HTMLElement>('.screen')!
@@ -96,6 +97,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     const result = run.press(key)
     if (!result) return
     feedback(key, result !== 'miss')
+    if (result === 'release') deck.payoff()
     render()
     if (run.misses === 2) hooks.onRepeatedMiss?.(route[run.position]!, run.position)
     if (result === 'release') hooks.onFinish?.({ positions: run.position, firstTries: run.firstTries })

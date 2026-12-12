@@ -46,6 +46,7 @@ const deck = mountDeck(main, {
   howTo: 'Type or tap the keys. A miss holds your place. No time limit. Speed only adds points.',
   onKey: input,
   onFocus: clock,
+  sound: 'spell-duel',
 })
 const screen = main.querySelector<HTMLElement>('.screen')!,
   hint = main.querySelector<HTMLElement>('.focus-hint')!
@@ -147,6 +148,7 @@ function input(key: string) {
     show('hit')
     return
   }
+  deck.payoff()
   spell++
   at = 0
   won = spell === opts.spellsPerDuel

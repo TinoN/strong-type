@@ -1,5 +1,6 @@
 import { mountDeck } from '../deck'
 import { acts, meter, renderScene, type Act, type Phase } from './art'
+import type { SceneCue } from '../sound/cues'
 import './style.css'
 
 const host = document.querySelector<HTMLElement>('.rushHost')!
@@ -42,6 +43,8 @@ function start(only?: Act, initial = false) {
     howTo: 'Each word earns 100 points. Finish it in five seconds for 50 more.',
     onKey: press,
     onFocus: focus,
+    // Each microgame's punchline matches its verb.
+    sound: () => `microgame-rush:${act()[0]}` as SceneCue,
   })
   const screen = host.querySelector<HTMLElement>('.screen')!
   const hint = host.querySelector<HTMLElement>('.focus-hint')!
@@ -125,6 +128,7 @@ function start(only?: Act, initial = false) {
     hit++
     pos++
     if (pos < word.length) return show('hit')
+    deck.payoff()
     pause(now)
     latest = played <= 5000 ? 150 : 100
     if (latest === 150) quick++

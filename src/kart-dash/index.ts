@@ -37,7 +37,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   let active = false
   let motion: Animation | undefined
   const deck = mountDeck(host, {
-    content: field, name: 'Kart Dash', tint: '#15386c',
+    content: field, name: 'Kart Dash', tint: '#15386c', sound: 'kart-dash',
     howTo: 'Type each lap in lowercase, including spaces and the period. Clean words give a boost. Take your time!',
     exact: { onShift: armed => field.classList.toggle('shifted', armed && positions < distance) },
     onKey: drive,
@@ -95,6 +95,8 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
         cursor = 0
       }
       signal.textContent = boost ? 'Boost +50' : `${positions * 10 + boosts * 50} pts`
+      // A clean word boosts; the final period always lands the race.
+      if (boost || positions === distance) deck.payoff()
     }
     motion?.cancel()
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

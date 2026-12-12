@@ -52,6 +52,7 @@ const deck = mountDeck(main, {
   content: canvas,
   howTo: 'Click the room to type, or tap the keys below it. Tap Shift before a capital or shifted symbol.',
   onKey: press,
+  sound: 'dungeon-rooms',
   exact: {
     onShift(active) {
       if (opening) finishDoor()
@@ -222,6 +223,7 @@ function press(key: string) {
     cursor++
     mistake = false
     if (cursor === phrase().length) {
+      deck.payoff()
       pause()
       bonus = Math.min(50, Math.floor((24000 * (cursor - 1)) / Math.max(1, elapsed)))
       points += bonus

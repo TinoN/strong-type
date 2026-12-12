@@ -38,7 +38,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   let hits = 0, attempts = 0, firstTries = 0, streak = 0
   let active = true
   const deck = mountDeck(root, {
-    name: 'Garden Grow', tint: '#234339', content: scene, onKey,
+    name: 'Garden Grow', tint: '#234339', content: scene, onKey, sound: 'garden-grow',
     howTo: 'Type the word or tap the lit keys to water each seed. Take your time.',
   })
   const guide = root.querySelector<HTMLElement>('.how-to')!
@@ -110,6 +110,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     errors = 0
     cursor++
     if (cursor === current.length) {
+      deck.payoff()
       index++
       cursor = 0
     }
