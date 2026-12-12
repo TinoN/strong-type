@@ -1,0 +1,87 @@
+.stage-beat .concert {
+  position: absolute;
+  inset: 0;
+  background: url('./concert.png') center / cover;
+  color: white;
+  font-weight: 700;
+}
+.stage-beat .focus-hint { top: 51%; bottom: auto; padding: .8cqw 1.7cqw; }
+.stage-beat .screen:focus .focus-hint, .stage-beat .complete .focus-hint { display: none; }
+.concert strong, .concert em {
+  position: absolute;
+  top: 5%;
+  padding: .25cqw 1.4cqw;
+  background: #170738df;
+  border: .22cqw solid #f59fff;
+  border-radius: 1cqw;
+  font: 700 3.5cqw/1.25 Fredoka, sans-serif;
+}
+.concert strong { left: 2%; transform: rotate(-5deg); }
+.concert em { right: 2%; color: #fff299; }
+.concert b, .concert i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.concert b {
+  --pad: #56518a;
+  top: 82.7%;
+  width: 7.8%;
+  text-align: center;
+  font: 700 3.6cqw/4.8cqw Fredoka, sans-serif;
+  background: var(--pad);
+  clip-path: polygon(0 50%, 18% 0, 82% 0, 100% 50%, 82% 100%, 18% 100%);
+  color: #a59fc9;
+}
+.concert b.live:nth-of-type(n+5) { --pad: #ff95ee; }
+.concert b::before {
+  content: '';
+  position: absolute;
+  inset: .32cqw;
+  z-index: -1;
+  background: #181345;
+  clip-path: inherit;
+}
+.concert b.live { --pad: #73faff; color: white; }
+.concert b.gold {
+  color: #261244;
+  background: #ffe976;
+  clip-path: none;
+  border-radius: 1cqw;
+}
+.concert b.gold::before {
+  inset: -2cqw -1.8cqw;
+  background: #ffe976;
+  clip-path: polygon(0 50%,20% 43%,12% 10%,40% 28%,50% 0,60% 28%,88% 10%,80% 43%,100% 50%,80% 57%,88% 90%,60% 72%,50% 100%,40% 72%,12% 90%,20% 57%);
+}
+.concert.pulse b.gold { box-shadow: 0 0 2cqw 1cqw #fff8ab; }
+.concert i {
+  width: 4%;
+  height: 2%;
+  background: #fff393;
+  border: .2cqw solid white;
+  border-radius: 2cqw;
+  box-shadow: 0 0 1cqw .35cqw #ff8cdc;
+}
+.stage-beat { text-align: center; }
+.stage-beat .how-to { margin: 18px auto 6px; }
+.stage-beat p[role=status] { margin: 6px auto 16px; color: #54248d; font-weight: 600; }
+.stage-beat button {
+  font: inherit;
+  background: #401677;
+  border: none;
+  border-radius: 24px;
+  color: white;
+  padding: 11px 18px;
+  margin: 0 4px 16px;
+  cursor: pointer;
+}
+.concert span:not(:empty) {
+  position: absolute;
+  top: 52%;
+  left: 45%;
+  width: 10%;
+  border-radius: 1cqw;
+  background: #ffe976;
+  color: #261244;
+  font-size: 5cqw;
+}
