@@ -74,7 +74,9 @@ Reads exclude expired entries immediately. The scheduled handler purges every 15
 
 ## Production deployments
 
-GitHub Actions runs `npm ci` and `npm run check` for pull requests targeting `main` and every push to `main`. Only main pushes apply pending remote D1 migrations and then deploy the checked assets and Worker to `typing-game-production`. Review every merge as a release. Production runs queue together (up to 100 pending); pull requests do not enter this queue or receive deployment credentials.
+GitHub Actions runs `npm ci` and `npm run check` for pull requests targeting `main` and for pushes to `main`. Pull requests run independently without deployment credentials. Only main pushes apply pending remote D1 migrations and then deploy the checked assets and Worker to `typing-game-production`.
+
+Review every merge as a release. While one main run is active, GitHub keeps only the newest push waiting. A newer push cancels the previous pending run, not the active run, so it cannot interrupt a migration or deployment.
 
 Set the Actions repository variable `CLOUDFLARE_ACCOUNT_ID` and repository secret `CLOUDFLARE_API_TOKEN` for the hosting account only (Workers Scripts Edit and D1 Edit). The workflow does not configure DNS or attach the custom domain. Keep online features off until the release checklist clears them.
 

@@ -9,10 +9,10 @@ on:
 permissions:
   contents: read
 
-# Queue the checks too, so a faster build cannot pass an earlier release.
+# Replace waiting pushes, but never interrupt a running migration or deployment.
 concurrency:
   group: ${{ github.event_name == 'push' && 'production' || github.run_id }}
-  queue: max
+  queue: single
 
 jobs:
   site:
