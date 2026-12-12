@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Four Elements · Strong Type</title>
+    <link rel="icon" href="/blank.svg" />
+    <script type="module" src="/src/four-elements/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <figure id="fourgame" aria-label="Four Elements, an untimed Stage 4 typing game">
+        <div hidden aria-hidden="true" class="originals">
+          <img
+            src="/src/four-elements/water.png"
+            alt="A short-haired teacher in indigo draws a foaming turquoise wave across a lake, with waterfalls behind her."
+            width="1466"
+            height="508"
+          />
+          <img
+            src="/src/four-elements/earth.png"
+            alt="A teacher in green raises slanted stone slabs beside a sunlit mountain courtyard."
+            width="1466"
+            height="508"
+          />
+          <img
+            src="/src/four-elements/fire.png"
+            alt="A teacher in red sends a curling orange flame above a volcanic shore at sunset."
+            width="1466"
+            height="508"
+          />
+          <img
+            src="/src/four-elements/air.png"
+            alt="A smiling teacher in ochre and teal sweeps autumn leaves through a spiral of wind above snowy peaks."
+            width="1466"
+            height="508"
+          />
+        </div>
+        <div class="mount"></div>
+        <div class="settings">
+          <span class="setting-title" id="fe-first">Start with</span>
+          <div class="choices" role="group" aria-labelledby="fe-first">
+            <button type="button" class="teacher" data-form="water" aria-pressed="true">
+              <canvas width="200" height="148" aria-hidden="true"></canvas
+              ><span><strong>Water</strong><small>Top row</small></span>
+            </button>
+            <button type="button" class="teacher" data-form="earth" aria-pressed="false">
+              <canvas width="200" height="148" aria-hidden="true"></canvas
+              ><span><strong>Earth</strong><small>Home row</small></span>
+            </button>
+            <button type="button" class="teacher" data-form="fire" aria-pressed="false">
+              <canvas width="200" height="148" aria-hidden="true"></canvas
+              ><span><strong>Fire</strong><small>Bottom row</small></span>
+            </button>
+            <button type="button" class="teacher" data-form="air" aria-pressed="false">
+              <canvas width="200" height="148" aria-hidden="true"></canvas
+              ><span><strong>Air</strong><small>Number row</small></span>
+            </button>
+          </div>
+          <span class="setting-title" id="fe-length">Round</span>
+          <div class="choices" role="group" aria-labelledby="fe-length">
+            <button
+              type="button"
+              class="course"
+              data-len="16"
+              aria-pressed="true"
+              title="Four keys per teacher"
+            >
+              16 keys
+            </button>
+            <button
+              type="button"
+              class="course"
+              data-len="36"
+              aria-pressed="false"
+              title="Every letter and digit"
+            >
+              36 keys
+            </button>
+            <button
+              type="button"
+              class="course"
+              data-len="47"
+              aria-pressed="false"
+              title="Every unshifted key on the four rows, including punctuation"
+            >
+              47 keys
+            </button>
+            <button type="button" class="again">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 3v5h5M3.5 7a7 7 0 1 1 .2 6" /></svg
+              ><span>Restart</span>
+            </button>
+          </div>
+        </div>
+        <figcaption>
+          Click the scene and type the lit key, or tap it on the deck. Changing either setting restarts the
+          round.
+        </figcaption>
+      </figure>
+    </main>
+  </body>
+</html>

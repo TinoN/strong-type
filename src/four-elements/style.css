@@ -1,0 +1,210 @@
+#fourgame {
+  margin: 0 auto 14px;
+  container-type: inline-size;
+  --fg-1: #302e51;
+  --fg-2: #3e3e60;
+  --line-2: #aaaac0;
+  --bg-1: white;
+  --accent: #255aa2;
+}
+#fourgame .screen {
+  outline-offset: -3px;
+  touch-action: manipulation;
+}
+#fourgame .how-to,
+#fourgame .focus-hint {
+  display: none;
+}
+#fourgame .prompt {
+  cursor: pointer;
+}
+#fourgame .settings {
+  margin: 12px 0 8px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  font:
+    500 13px/1.2 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: var(--fg-1);
+  letter-spacing: normal;
+}
+#fourgame .setting-title {
+  font:
+    600 12px/1.2 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: var(--fg-2);
+}
+#fourgame .choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+#fourgame .choices button {
+  appearance: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 7px 3px;
+  margin: 0;
+  min-width: 0;
+  min-height: 33px;
+  text-align: center;
+  border-radius: 7px;
+  border: 1px solid var(--line-2);
+  color: var(--fg-2);
+  background: var(--bg-1);
+  cursor: pointer;
+  box-shadow: none;
+  font:
+    600 12px/1.25 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: 0;
+  white-space: normal;
+  outline-offset: 2px;
+}
+#fourgame .choices button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+#fourgame .choices button:hover {
+  border-color: var(--fg-2);
+  filter: brightness(1.06);
+}
+#fourgame .choices button:active {
+  filter: brightness(0.93);
+}
+#fourgame .choices .teacher {
+  justify-content: flex-start;
+  gap: 9px;
+  text-align: left;
+  padding: 0 6px 0 0;
+  height: 54px;
+  overflow: hidden;
+  background: #192c31;
+  color: #f8f0d9;
+  border-color: #202528;
+}
+#fourgame .choices .teacher canvas {
+  display: block;
+  flex: 0 0 40%;
+  width: 40%;
+  height: 100%;
+  min-width: 0;
+  object-fit: cover;
+  object-position: 52% center;
+  clip-path: polygon(0 0, 100% 0, 83% 100%, 0 100%);
+  pointer-events: none;
+}
+#fourgame .teacher strong {
+  display: block;
+  color: inherit;
+  font:
+    700 17px/1.1 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: 0;
+}
+#fourgame .teacher small {
+  display: block;
+  color: #c1d3d4;
+  font:
+    500 11px/1.2 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: 0;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+#fourgame .teacher[aria-pressed='true'] span {
+  color: #ffde95;
+}
+#fourgame .teacher[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #efbe69;
+  pointer-events: none;
+}
+#fourgame .choices .course[aria-pressed='true'] {
+  background: #18434a;
+  color: white;
+  border-color: #18434a;
+}
+#fourgame .choices .again {
+  background: transparent;
+  font-weight: 600;
+  gap: 6px;
+  color: var(--fg-1);
+}
+#fourgame .choices .again svg {
+  margin: 0;
+  color: inherit;
+  flex-shrink: 0;
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+}
+#fourgame figcaption {
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+@container (width < 640px) {
+  #fourgame .settings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  #fourgame .choices .teacher {
+    gap: 5px;
+  }
+  #fourgame .setting-title:not(:first-child) {
+    margin-top: 2px;
+  }
+}
+@container (width < 568px) {
+  #fourgame .choices {
+    gap: 4px;
+  }
+  #fourgame .choices .teacher {
+    flex-direction: column;
+    gap: 3px;
+    height: auto;
+    padding: 0 0 6px;
+    text-align: center;
+  }
+  #fourgame .choices .teacher canvas {
+    clip-path: none;
+    width: 100%;
+    height: 39px;
+    flex: none;
+    object-position: 50% 42%;
+  }
+  #fourgame .teacher strong {
+    font-size: 15px;
+  }
+  #fourgame .teacher small {
+    font-size: clamp(9px, 2.7cqw, 10px);
+  }
+  #fourgame .choices button {
+    font-size: 11px;
+  }
+  #fourgame .choices .again svg {
+    display: none;
+  }
+  #fourgame .mount .deck {
+    padding: 6px 6px 0;
+    border-radius: 14px;
+  }
+}
