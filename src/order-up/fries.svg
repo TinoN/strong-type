@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="240 90 120 110" width="120" height="110" stroke-linejoin="round" stroke-linecap="round" fill-rule="nonzero">
+<g transform="translate(299 159) rotate(-6) scale(1 1)">
+<rect x="-4" y="-49" width="9" height="61" rx="1" fill="#ffed75" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(284 159) rotate(23) scale(1 1)">
+<rect x="-4" y="-35" width="9" height="61" rx="1" fill="#ffbb1b" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(312 159) rotate(24) scale(1 1)">
+<rect x="-4" y="-41" width="9" height="61" rx="1" fill="#ffbb1b" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(275 159) rotate(20) scale(1 1)">
+<rect x="-4" y="-47" width="9" height="61" rx="1" fill="#ffed75" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(325 159) rotate(-4) scale(1 1)">
+<rect x="-4" y="-32" width="9" height="61" rx="1" fill="#ffdd58" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(302 159) rotate(10) scale(1 1)">
+<rect x="-4" y="-41" width="9" height="61" rx="1" fill="#ffbb1b" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(283 159) rotate(2) scale(1 1)">
+<rect x="-4" y="-52" width="9" height="61" rx="1" fill="#ffdd58" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(313 159) rotate(2) scale(1 1)">
+<rect x="-4" y="-53" width="9" height="61" rx="1" fill="#ffdd58" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(312 159) rotate(-15) scale(1 1)">
+<rect x="-4" y="-41" width="9" height="61" rx="1" fill="#ffdd58" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(326 159) rotate(26) scale(1 1)">
+<rect x="-4" y="-40" width="9" height="61" rx="1" fill="#ffed75" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(306 159) rotate(3) scale(1 1)">
+<rect x="-4" y="-42" width="9" height="61" rx="1" fill="#ffbb1b" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(280 159) rotate(1) scale(1 1)">
+<rect x="-4" y="-50" width="9" height="61" rx="1" fill="#ffbb1b" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(276 159) rotate(-15) scale(1 1)">
+<rect x="-4" y="-50" width="9" height="61" rx="1" fill="#ffed75" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(286 159) rotate(10) scale(1 1)">
+<rect x="-4" y="-43" width="9" height="61" rx="1" fill="#ffdd58" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<g transform="translate(309 159) rotate(-2) scale(1 1)">
+<rect x="-4" y="-31" width="9" height="61" rx="1" fill="#ffed75" stroke="#71370d" stroke-width="1.5"/>
+</g>
+<path d="M258 144Q302 163 344 141L330 194H271Z" fill="#f6442c" stroke="#301820" stroke-width="2.2"/>
+<path d="M268 150L278 188h7L277 151Z" fill="#fffde6" stroke="none" stroke-width="1"/>
+<path d="M288 154L291 188h7L297 154Z" fill="#fffde6" stroke="none" stroke-width="1"/>
+<path d="M308 154L304 188h7L317 154Z" fill="#fffde6" stroke="none" stroke-width="1"/>
+<path d="M328 150L317 188h7L337 151Z" fill="#fffde6" stroke="none" stroke-width="1"/>
+</svg>

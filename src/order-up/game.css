@@ -1,0 +1,82 @@
+.order-diner {
+  position: absolute;
+  inset: 0;
+  background: url('./diner.svg') center / cover;
+}
+.order-ticket {
+  position: absolute;
+  top: 7%;
+  left: 30%;
+  width: 20%;
+  height: 26%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  transform: rotate(-3deg);
+  border: .3cqw solid;
+  border-radius: .35cqw;
+  box-shadow: .4cqw .4cqw #513b3e55;
+  background: linear-gradient(#fffbdf 16%, #f39a8d 16% 18%, #fffbdf 18%);
+  padding-top: 1.3cqw;
+  color: #301820;
+  text-align: center;
+  white-space: pre-line;
+  font: 700 3.4cqw/1 'Chalkboard SE', Fredoka, sans-serif;
+}
+.order-ticket:nth-child(2) { left: 52%; transform: rotate(3deg); }
+.order-ticket:nth-child(3) { left: 74%; transform: rotate(-2deg); font-size: 2.52cqw; }
+.order-ticket.current { color: #ae3025; outline: .2cqw solid; }
+.order-ticket.served { color: #05624d; font-size: 3cqw; }
+.order-ticket::before {
+  content: '';
+  position: absolute;
+  top: -1.65cqw;
+  width: 1.7cqw;
+  height: 2.35cqw;
+  border: .25cqw solid #301820;
+  background: radial-gradient(circle, white 18%, #c88d59 20%);
+}
+.order-ticket:not(.served)::after {
+  content: '';
+  position: absolute;
+  top: 130%;
+  width: 100%;
+  height: 155%;
+  transform: rotate(3deg);
+  background: url('./milk.svg') center / contain no-repeat;
+}
+.order-ticket:nth-child(2)::after {
+  transform: translateX(-3%) rotate(-3deg);
+  background: url('./pie.svg') left bottom / 55% auto no-repeat,
+              url('./pie.svg') right 65% / 55% auto no-repeat;
+}
+.order-ticket:nth-child(3)::after {
+  transform: translateX(-16%) rotate(2deg);
+  background: url('./fries.svg') left bottom / 56% auto no-repeat,
+              url('./fries.svg') right 60% / 56% auto no-repeat;
+}
+.order-up:has(.order-ticket:last-child.served) .focus-hint { display: none; }
+.order-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  text-align: center;
+  color: #085063;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.order-controls button {
+  flex: none;
+  padding: .55em 1em;
+  border: 0;
+  border-radius: 2em;
+  font: inherit;
+  color: white;
+  background: #085063;
+  cursor: pointer;
+}
+.order-controls button:hover { background: #086981; }
+
+.order-up .prompt { min-height: 38px; }
+.order-up { padding-bottom: 1em; }
