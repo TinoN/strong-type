@@ -12,6 +12,12 @@ const rules: ProgressRules = {
 }
 
 export function mount(main: HTMLElement) {
+  if (new URLSearchParams(location.search).get('level') === 'rhythm-duel') {
+    void import('./rhythm-duel').then(({ mount }) => mount(main, detail => {
+      main.dispatchEvent(new CustomEvent('rhythm-duel:complete', { detail, bubbles: true }))
+    }))
+    return
+  }
   main.innerHTML = `
     <h1>Local input check</h1>
     <p>Enter a reference, then type it in the second field. Finish clears both fields and shows a run summary without the text.</p>

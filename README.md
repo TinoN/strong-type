@@ -9,6 +9,12 @@ The release shell has a shared keyboard deck, but no levels or scoring policy ye
 
 `npm run migrate` uses the development binding and ignored `.wrangler/local` state only. Append numbered migrations, never change applied ones. Reapply and check the disabled switch with `npx wrangler d1 execute DB --local --persist-to .wrangler/local --command='SELECT * FROM ranking_gate'`. Use a fresh persist directory for destructive rehearsals. Never use remote bindings in development. The status endpoint deliberately cannot turn ranking on, even if the database changes. Only the separate loopback rehearsal below can exercise ranking. No release build includes those handlers.
 
+## Rhythm Duel (local stage 2 prototype)
+
+With `npm run dev`, open `http://127.0.0.1:8787/?level=rhythm-duel`. Press Play, listen to Zip, then answer as Kit using the lit keys or taps. Enter or Space pauses and resumes with the stage focused. Hear again repeats the call without resetting your place. The backing track rests after twelve beats; the prompt waits indefinitely.
+
+Each note earns 100 points on the first try or 60 after correction, plus 50 within 130 ms of a backing beat (once per beat). Completing all sixteen notes emits `rhythm-duel:complete` on `main` with `points`, `firsts` and `onBeat`. Practice isolates the riff with the most missed positions. Result restores the original score. Neither practice nor returning to Result emits another completion. Scores stay in memory. The release build excludes this level.
+
 ## Shared keyboard deck
 
 `mountDeck` in `src/deck.ts` takes a scene element, name, optional reference and dark tint, instructions and input callbacks. The scene owns its artwork and rules. Fit artwork to the 750 × 260 slot; keep level-specific type and palettes inside it. Call `show` with the prompt, zero-based cursor, streak, hits and attempts, and `feedback` on each accepted keystroke. By default, prompts use unshifted US characters and spaces. Opt into `exact: { onShift }` for case-sensitive input, opposite Shift guidance and one-shot drawn Shift. Call `clearShift()` when restarting. Both pointer and physical keys feed `onKey`; `onFocus` reports focus changes. Keys and gloves belong to the deck, not the scene.

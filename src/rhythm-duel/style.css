@@ -1,0 +1,179 @@
+#rhythm {
+  max-width: 770px;
+  margin: 0 auto 10px;
+  font:
+    500 16px/1.4 Fredoka,
+    sans-serif;
+  letter-spacing: normal;
+  color: #fff8e9;
+  container-type: inline-size;
+  isolation: isolate;
+}
+#rhythm * {
+  box-sizing: border-box;
+}
+#rhythm svg {
+  font-family: Fredoka, sans-serif;
+  letter-spacing: normal;
+  max-width: 100%;
+  margin: 0;
+  height: auto;
+  display: block;
+  color: inherit;
+}
+#rhythm svg :is(path, polyline, line):not([fill]) {
+  fill: inherit;
+}
+#rhythm .screen {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+}
+#rhythm .rd-stage {
+  width: 100%;
+  overflow: hidden;
+  display: block;
+  touch-action: manipulation;
+}
+#rhythm .rd-stage .small,
+#rhythm .rd-stage .capText {
+  font:
+    700 16px Fredoka,
+    sans-serif;
+  text-anchor: middle;
+  paint-order: stroke fill;
+  letter-spacing: 0.2px;
+  stroke-linejoin: round;
+}
+#rhythm .rd-stage .capText {
+  font-size: 19px;
+}
+#rhythm .rd-stage .sing,
+#rhythm .rd-stage .singing .idle,
+#rhythm .focus-hint {
+  display: none;
+}
+#rhythm .rd-stage .singing .sing {
+  display: inline;
+}
+#rhythm .rd-art {
+  width: 100%;
+  display: block;
+  align-self: center;
+}
+#rhythm .prompt b {
+  font-weight: 700;
+  color: inherit;
+}
+#rhythm .how-to {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  clip-path: inset(100%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+#rhythm .mix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 8px;
+  flex-wrap: wrap;
+  padding: 0 1px;
+  margin-bottom: 8px;
+  color: #252333;
+  font:
+    600 14px/1.1 Fredoka,
+    sans-serif;
+}
+#rhythm .mix .block {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+#rhythm button {
+  appearance: none;
+  cursor: pointer;
+  box-shadow: none;
+  letter-spacing: normal;
+  margin: 0;
+  min-width: auto;
+  min-height: 30px;
+  border: 1px solid #dedbe3;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font:
+    600 14px/1 Fredoka,
+    sans-serif;
+  background: #faf9fe;
+  color: inherit;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+#rhythm button[aria-pressed='true'] {
+  background: #37234d;
+  color: white;
+  border-color: #66347a;
+}
+#rhythm button.primary {
+  background: #6336a2;
+  border-color: #7140ad;
+  color: white;
+}
+#rhythm button:is(:hover, :focus-visible):not(:disabled) {
+  outline: 2px solid #c176ed;
+  outline-offset: 1px;
+}
+#rhythm button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+#rhythm .mix .lab {
+  margin-right: 3px;
+  font-weight: 500;
+  color: #504669;
+}
+
+#rhythm button[hidden],
+#rhythm [hidden] {
+  display: none;
+}
+#rhythm .status {
+  margin: 6px 0 0;
+  text-align: center;
+  font:
+    500 14px/1.3 Fredoka,
+    sans-serif;
+  color: #504669;
+}
+@container (width < 660px) {
+  #rhythm .mix {
+    font-size: 13px;
+    justify-content: center;
+  }
+  #rhythm button {
+    font-size: 13px;
+    padding: 5px 7px;
+  }
+  #rhythm .status {
+    font-size: 13px;
+  }
+}
+@container (width < 520px) {
+  #rhythm .mix .block:last-child {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  #rhythm .mix {
+    column-gap: 6px;
+  }
+  #rhythm button {
+    padding: 5px 6px;
+  }
+  #rhythm .mix .lab {
+    margin-right: 1px;
+  }
+}
