@@ -1,0 +1,141 @@
+#lrRoot [hidden] {
+  display: none !important;
+}
+#lrRoot .screen canvas {
+  margin: 0;
+  height: 100%;
+  aspect-ratio: 750/260;
+  max-width: none;
+}
+#lrRoot .lrFinished .prompt i {
+  opacity: 1;
+  color: #ffe668;
+  letter-spacing: 0.04em;
+}
+#lrRoot .focus-hint {
+  bottom: 5%;
+  font-size: clamp(9px, 2.2cqw, 16px);
+  pointer-events: none;
+}
+#lrRoot .lrFinished .focus-hint {
+  display: none;
+}
+#lrRoot .lrNotice {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1cqw 2cqw;
+  background: #b31642;
+  box-shadow: 0 3px #380b22;
+  border: 2px solid #fff5b9;
+  color: white;
+  border-radius: 99px;
+  font:
+    600 clamp(10px, 2.6cqw, 19px)/1 Fredoka,
+    sans-serif;
+  white-space: nowrap;
+}
+#lrRoot .lrResult {
+  position: absolute;
+  inset: 0;
+  background: #17093591;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqw;
+  color: white;
+  text-shadow: 0 0.25cqw 0.25cqw #331729;
+  font:
+    600 2.6cqw/1 Fredoka,
+    sans-serif;
+}
+#lrRoot .lrResult strong {
+  font:
+    bold italic 5.5cqw/1 'Arial Black',
+    Arial,
+    sans-serif;
+  font-weight: 1000;
+  color: #fff99d;
+  text-shadow:
+    0.3cqw 0.35cqw #ee7617,
+    0.5cqw 0.7cqw #331538;
+  transform: rotate(-3deg);
+  margin-bottom: 0.85cqw;
+}
+#lrRoot .lrResult b {
+  font:
+    700 3.6cqw/1 Fredoka,
+    sans-serif;
+  color: #fff;
+}
+#lrRoot .lrResult button {
+  font:
+    700 2.8cqw/1 Fredoka,
+    sans-serif;
+  color: #282240;
+  padding: 1.25cqw 3cqw;
+  min-height: 0;
+  border: 2px solid #fff6ce;
+  border-radius: 99px;
+  background: linear-gradient(#fff960, #ffbe1f);
+  box-shadow: 0 0.5cqw #dc6726;
+  cursor: pointer;
+}
+#lrRoot .how-to {
+  font:
+    500 15px/1.35 Fredoka,
+    sans-serif;
+  margin: 12px 4px;
+  color: #39385c;
+}
+#lrRoot .lrSettings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  font:
+    500 14px/1 Fredoka,
+    sans-serif;
+  color: #39385c;
+  margin: 0 auto 6px;
+}
+#lrRoot .lrSettings div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#lrRoot .lrSettings span {
+  margin-right: 5px;
+}
+#lrRoot .lrSettings button {
+  cursor: pointer;
+  border: none;
+  font:
+    600 14px/1.1 Fredoka,
+    sans-serif;
+  color: #39385c;
+  background: #edebf7;
+  margin: 0;
+  border-radius: 9px;
+  padding: 8px 11px;
+  box-shadow: inset 0 0 0 1px #d9d7ea;
+  min-height: 30px;
+  min-width: 36px;
+}
+#lrRoot .lrSettings button:hover {
+  box-shadow: inset 0 0 0 2px #a685ff;
+}
+#lrRoot .lrSettings button[aria-pressed='true'],
+#lrRoot .lrSettings .lrReset {
+  background: #244275;
+  color: #fff;
+  box-shadow: inset 0 -2px #0002;
+}
+#lrRoot .lrSettings button:focus-visible,
+#lrRoot .lrResult button:focus-visible {
+  outline: 3px solid #a685ff;
+  outline-offset: 1px;
+}

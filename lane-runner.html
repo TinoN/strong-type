@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lane Runner · Strong Type</title>
+    <link rel="icon" href="/blank.svg" />
+    <script type="module" src="/src/lane-runner/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <div id="lrRoot">
+        <div class="lrGame"></div>
+        <div class="lrSettings">
+          <div role="group" aria-label="Start a new run of this length">
+            <span>Letters</span><button type="button" data-choice="lettersPerRun" value="13">13</button
+            ><button type="button" data-choice="lettersPerRun" value="26" aria-pressed="true">26</button
+            ><button type="button" data-choice="lettersPerRun" value="52">52</button>
+          </div>
+          <div role="group" aria-label="Station light">
+            <span>Light</span><button type="button" data-choice="light" value="day" aria-pressed="true">Day</button
+            ><button type="button" data-choice="light" value="sunset">Sunset</button>
+          </div>
+          <button type="button" class="lrReset">Restart</button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
