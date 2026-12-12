@@ -1,5 +1,14 @@
-if (import.meta.env.MODE === 'harness' && location.hostname === '127.0.0.1') {
-  void import('./harness').then(({ mount }) => mount(document.querySelector('main')!))
+import type { RoundFrame } from './journey/games'
+
+const frame = window.frameElement as RoundFrame | null
+const main = document.querySelector('main')!
+if (frame?.round) {
+  void import('./journey/round').then(({ start }) => start(frame)).catch(() => {
+    if (frame.isConnected) document.body.textContent = 'Could not load this game. Choose Stop and try again.'
+  })
+} else if (import.meta.env.MODE === 'harness' && location.hostname === '127.0.0.1') {
+  void import('./harness').then(({ mount }) => mount(main))
 } else {
-  void import('./shell').then(({ mount }) => mount(document.querySelector('main')!))
+  void Promise.all([import('./journey'), import('./journey/games')])
+    .then(([{ mountJourney }, { games }]) => mountJourney(main, games(import.meta.url)))
 }

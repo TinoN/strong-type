@@ -6,11 +6,11 @@ import { demonstrate, label, movement, practice } from './coach'
 import './journey.css'
 
 export type Hooks = {
-  onPosition: (target: string) => void
+  onPosition: (target: string, keepDrill?: boolean) => void
   onMiss: (missesAtPosition: number) => void
   onFinish: (result: Finish) => void
 }
-export type Game = (root: HTMLElement, hooks: Hooks) => () => void
+export type Game = (root: HTMLElement, hooks: Hooks, practice?: boolean) => () => void
 export type Games = Partial<Record<LevelId, Game>>
 
 function node(tag: string, text = '', style = '') {
@@ -59,6 +59,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       hero.append(node('strong', next.name), node('p', next.tip),
         button(count ? 'Continue' : 'Start', () => intro(next), true))
     } else hero.append(node('strong', 'All six chapters finished. Replay any game below.'))
+    hero.append(button('Keyboard check', checkKeyboard))
     view.append(hero, node('p', 'Finish four games to open the next chapter. Take your time and correct as you go.'))
     chapters.forEach((title, i) => {
       const section = node('section', '', 'trail-chapter')
@@ -78,6 +79,14 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     })
     view.append(node('p', 'Optional: 90% first tries earns a star. Two different stars in one chapter earn its badge.'))
   }
+  async function checkKeyboard() {
+    heading('Strong Type', 'Keyboard check')
+    actions().append(button('Back to journey', map))
+    const host = node('div')
+    view.append(host)
+    const { mount } = await import('../shell')
+    if (host.isConnected) mount(host)
+  }
   function actions() {
     const bar = node('div', '', 'trail-actions')
     view.append(bar)
@@ -89,7 +98,8 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     view.append(node('p', level.tip), node('small', level.settings))
     const bar = actions()
     const game = games[level.id]
-    if (game) bar.append(button('Play now', () => play(level, game), true))
+    if (game) bar.append(button('Play now', () => play(level, game), true),
+      button('Free practice', () => play(level, game, true)))
     else bar.append(node('span', 'Practice only · game not connected yet'))
     const host = node('div')
     const bridge = route[index - 1]?.after ?? []
@@ -103,8 +113,8 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     view.append(examples, host)
     warmUp()
   }
-  function play(level: Level, game: Game) {
-    heading(`Game ${route.indexOf(level) + 1}  /  ${level.name}`, 'Try for five first tries')
+  function play(level: Level, game: Game, free = false) {
+    heading(`Game ${route.indexOf(level) + 1}  /  ${level.name}`, free ? 'Free practice · no unlocks' : 'Try for five first tries')
     const token = generation
     const bar = actions()
     const hint = node('div', '', 'trail-hint')
@@ -120,16 +130,21 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       practice(drill, [difficult], exact(level), true)
     })
     tryKey.hidden = true
-    dialog.onclose = () => host.querySelector<HTMLElement>('.screen')?.focus({ preventScroll: true })
+    dialog.onclose = () => {
+      const scene = host.querySelector('iframe')?.contentDocument ?? host
+      scene.querySelector<HTMLElement>('.screen')?.focus({ preventScroll: true })
+    }
     bar.append(button('Stop', map), tryKey)
+    if (free) bar.append(button('Back to warm-up', () => intro(level)))
     view.append(hint, host, dialog)
+    if (level.id === 'rhythm-duel') hint.before(node('p', 'Listen first, then echo the keys on your turn.'))
     let target = ''
     const cleanup = game(host, {
-      onPosition(key) {
+      onPosition(key, keepDrill = false) {
         if (generation !== token) return
         target = key
-        tryKey.hidden = true
-        hint.textContent = movement(target)
+        if (!keepDrill) tryKey.hidden = true
+        hint.textContent = target ? movement(target) : ''
       },
       onMiss(count) {
         if (generation !== token || !target) return
@@ -141,7 +156,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
         }
       },
       onFinish(result) {
-        if (generation !== token || !validFinish(level, result)) return
+        if (free || generation !== token || !validFinish(level, result)) return
         // Retire callbacks before yielding to storage, even if the scene fires twice.
         generation++
         const pending = generation
@@ -150,29 +165,38 @@ export async function mountJourney(root: HTMLElement, games: Games) {
         void store.update(level, finish).then(saved => {
           if (generation !== pending) return
           progress = saved
-          outcome(level, finish, difficult)
+          outcome(level, finish, difficult, host)
         })
       },
-    })
+    }, free)
     if (generation === token) dispose = cleanup
     else cleanup()
   }
-  function outcome(level: Level, result: Finish, difficult: string) {
+  function outcome(level: Level, result: Finish, difficult: string, scene: HTMLElement) {
     const next = route.find(item => item.id === progress.next)
     const chapter = chapterOf(level) + 1
-    heading(`${level.name}  /  Game complete`, next ? 'Nicely done!' : 'You finished the journey!')
+    // Keep the final scene connected so its landing, score and optional drills survive.
+    while (scene.previousSibling) scene.previousSibling.remove()
+    scene.nextSibling?.remove()
+    const title = node('h1', next ? 'Nicely done!' : 'You finished the journey!')
+    title.tabIndex = -1
+    view.prepend(node('small', `${level.name}  /  Game complete`), title)
+    title.focus({ preventScroll: true })
+    view.scrollIntoView({ block: 'start' })
+    if (!store.saved) scene.before(node('p', 'Playing in this tab only. Keep it open to keep your place.', 'trail-warning'))
     const hero = node('div', '', 'trail-hero')
     hero.append(node('strong', `${result.firstTries} of ${result.positions} first tries`),
       node('p', `Best: ${progress.best[level.id]} · ${result.firstTries >= 5 ? 'Five-hit goal reached' : 'Every correction counted toward your finish'}`))
     if (progress.stars.includes(level.id)) hero.append(node('p', '★ Game star'))
     if (progress.badges.includes(chapter)) hero.append(node('p', `Chapter ${chapter} badge`))
-    view.append(hero)
+    scene.before(hero)
     const bar = actions()
+    scene.before(bar)
     if (next) bar.append(button(`Next · ${next.name}`, () => intro(next), true))
     const host = node('div')
     bar.append(button('Replay', () => intro(level)), button('Practice', () => practice(host, level.guide, exact(level))), button('Stop', map))
     if (difficult) bar.append(button(`Practice ${label(difficult)} · two first tries`, () => practice(host, [difficult], exact(level), true)))
-    view.append(host)
+    scene.before(host, node('small', 'Game result · use Practice above for a warm-up'))
     if (level.after.length) practice(host, level.after, exact(level))
   }
   map()

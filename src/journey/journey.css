@@ -37,3 +37,9 @@ dialog.trail > button { margin-bottom: .75rem; }
   .trail-hint span:nth-child(3), .trail-lesson span:nth-child(3) { animation-delay: 2s; }
   @keyframes trail-step { from { opacity: .5; } 50% { color: #e56027; } to { opacity: 1; } }
 }
+
+.trail-game { display: block; width: 100%; border: none; }
+.trail-hero button + button { margin-left: .7rem; }
+.trail-hero button:not(.trail-primary) { color: #302b56; }
+.trail-hero strong + button { display: block; margin-top: .75rem; }
+.trail > small:has(+ div > .trail-game) { margin: 1rem 0 .5rem; }

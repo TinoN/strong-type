@@ -1,6 +1,12 @@
 import { baseKey, keyboard, needsShift } from './keyboard'
 import './deck.css'
 
+type Observer = { target(key: string, reset: boolean): void; attempt(correct: boolean): void }
+let observer: Observer | undefined
+export function observeDeck(value: Observer) {
+  observer = value
+}
+
 type Scene = {
   name: string
   reference?: string
@@ -57,9 +63,10 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
   screen.prepend(scene.content)
   let cue: string | undefined
   let started = false
+  let previousAttempts: number | undefined
   function focus(active: boolean) {
     hint.textContent = active ? 'Type the lit key to start' : started ? 'Paused. Click here to keep typing' : 'Click here, then type'
-    hint.toggleAttribute('hidden', active && started)
+    hint.toggleAttribute('hidden', (active && started) || cue === '')
     scene.onFocus?.(active)
   }
   focus(false)
@@ -76,10 +83,14 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
   svg.onmousedown = event => event.preventDefault()
   return {
     clearShift: () => setShift(false),
-    show(text: string, cursor: number, streak: number, hits: number, attempts: number) {
+    show(text: string, cursor: number, streak: number, hits: number, attempts: number, preview = false) {
       const next = text[cursor] ?? ''
+      // A restart can have the same opener. Redrawing a miss or replaying a call is not a restart.
+      observer?.target(preview ? '' : scene.exact ? next : next.toLowerCase(),
+        previousAttempts === undefined || attempts < previousAttempts)
+      previousAttempts = attempts
       const key = scene.exact && needsShift(next) ? `Shift plus ${baseKey(next)}` : next
-      const instruction = key ? `Type ${key === ' ' ? 'space' : key}.` : ''
+      const instruction = !preview && key ? `Type ${key === ' ' ? 'space' : key}.` : ''
       if (instruction !== cue) {
         cue = instruction
         screen.setAttribute('aria-description', `${cue} ${scene.howTo}`)
@@ -93,6 +104,7 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
       stats.textContent = `Streak ${streak}` + (attempts ? ` · ${Math.round(hits / attempts * 100)}% right` : '')
     },
     feedback(character: string, correct: boolean) {
+      observer?.attempt(correct)
       started = true
       hint.toggleAttribute('hidden', true)
       if (correct) cue = undefined

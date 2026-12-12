@@ -30,7 +30,9 @@
   -webkit-text-stroke: .32cqw #ffffff70;
 }
 .ink-field .claimed { color: white; -webkit-text-stroke: .48cqw #0d1018; }
-.ink-field .claimed::before, .ink-field .target::after {
+/* Keep the sheet on the board from the start; claiming a letter must not fetch it. */
+.ink-field b:not(.claimed)::before { opacity: 0; }
+.ink-field b::before, .ink-field .target::after {
   content: '';
   position: absolute;
   inset: 0;

@@ -30,7 +30,7 @@ export const route = [
     'Lift between the two E taps. Use a thumb to join two words.', '5 plantings'),
   level('critter-catch', 'Critter Catch', ['pip', 'moss', 'coco', 'vivi'], ['pip', 'moss', 'cv'],
     'Reach down for C and V, then come home.', '4 names'),
-  level('lawn-guard', 'Lawn Guard', ['mint', 'pear', 'root', 'leaf', 'rain'], ['mint'],
+  level('lawn-guard', 'Lawn Guard', ['root', 'mint', 'leaf', 'pear', 'rain'], ['mint'],
     'Watch one lane. Walkers wait until you finish the word.', '4 letters · 5 words', ['mint tea', 'sws', 'aqa']),
   level('fishing-pier', 'Fishing Pier', ['tuna', 'puffer', 'ray', 'snapper', 'bass'], ['jyj', 'fbf', 'puf', 'fer', 'snap', 'per'],
     'Join puf and fer, then snap and per. No extra spaces.', '5 fish · mixed order', ['a ray']),

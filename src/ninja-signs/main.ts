@@ -32,7 +32,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     name: 'Ninja Signs', tint: '#223636', content: scene,
     howTo: 'Type or tap one lit key at a time. Each pair makes one sign. No spaces or timer.',
     onKey: press,
-    onFocus(active) { game.classList.toggle('paused', !active) },
+    onFocus(active) { game.classList.toggle('paused', !active && run.position < route.length) },
   })
   const screen = host.querySelector<HTMLElement>('.screen')!
   screen.onclick = () => screen.focus({ preventScroll: true })

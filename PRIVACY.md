@@ -1,6 +1,6 @@
 # Static site privacy
 
-The [privacy notice](public/privacy.html) describes the release site, not the local diagnostic harness. Practice runs in the tab. The site sends no keystrokes or results, stores no player records and has no accounts, ads or rankings. Reloading clears practice state.
+The [privacy notice](public/privacy.html) describes the release site, not the local diagnostic harness. Practice runs in the tab. The site sends no keystrokes or results and has no accounts, ads or rankings. Reloading clears the active round. Browser storage keeps finished game IDs, best first-try counts, awards, the next game and Four Elements practice preferences until cleared or evicted. If journey storage fails, play continues in this tab only.
 
 ## Hosting
 
@@ -10,4 +10,4 @@ Cloudflare receives request details, including IP addresses, to deliver and prot
 - A [security challenge](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/challenge-passage/) can set a clearance cookie. The 30-minute setting allows for clock differences and extra validation time for some requests.
 - [Network error reports](https://developers.cloudflare.com/network-error-logging/) can include a page URL and connection details. Cloudflare derives approximate location and drops the reporting IP when processing finishes in that pipeline. [IP Geolocation](https://developers.cloudflare.com/network/ip-geolocation/) can add a country header. Practice needs neither feature.
 
-Keep optional tracking, logs and traces off. Check the served page for unexpected scripts, cookies, requests or storage after hosting changes. Update the notice if these data flows change. Review any future saved progress, score uploads or public rankings separately before enabling them.
+Keep optional tracking, logs and traces off. Check the served page for unexpected scripts, cookies, requests or storage after hosting changes. Update the notice if these data flows change. Review any future save changes, score uploads or public rankings separately before enabling them.

@@ -42,6 +42,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     content, name: 'Balloon Bop', tint: '#385876', onKey,
     howTo: 'Feel the bumps. Left index on F, right index on J. Type or tap the lit key, then lift. No Shift needed.',
     onFocus(focused) {
+      if (hits === round.length && !drill) return
       for (const motion of game.getAnimations({ subtree: true })) {
         if (focused) motion.play()
         else motion.pause()
@@ -96,7 +97,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     const key = target()
     if (!active || !key) return
     const correct = input === key
-    if (!reduce.matches) deck.feedback(input, correct)
+    deck.feedback(input, correct)
     if (drill) {
       if (correct) practiced++
       if (practiced === drill.length) drill = ''

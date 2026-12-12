@@ -29,10 +29,11 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   scene.className = 'cc-field'
   scene.innerHTML = `
     <div class="cc-label"><strong></strong><span></span><div><i></i></div></div>
-    <img alt="" class="cc-creature">
+    ${bonusBook.map(name => `<img alt="" class="cc-creature" src="${portraits[name]}" hidden>`).join('')}
     <div class="cc-bubble"></div>
     <div class="cc-count"></div>`
-  const creature = scene.querySelector('img')!
+  // Keep all portraits mounted: detached preloads can be collected and fetched again on a catch.
+  const creatures = scene.querySelectorAll('img')
   const bubble = scene.querySelector<HTMLElement>('.cc-bubble')!
   const deck = mountDeck(game, {
     name: 'Critter Catch', tint: '#263755', content: scene,
@@ -90,7 +91,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     scene.querySelector('span')!.textContent = `Lv. ${done ? caught : caught + 1}`
     scene.querySelector('i')!.style.width = `${100 * cursor / name.length}%`
     scene.querySelector('.cc-count')!.textContent = `Book ${caught}/${pages().length}`
-    creature.src = portraits[name]
+    creatures.forEach((image, i) => { image.hidden = bonusBook[i] !== name })
     deck.show(name, cursor, streak, hits, attempts)
     game.classList.toggle('cc-done', done)
     if (done) {

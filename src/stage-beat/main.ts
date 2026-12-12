@@ -21,8 +21,9 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
   stage.className = 'concert'
   stage.setAttribute('aria-hidden', 'true')
   stage.innerHTML = `<strong></strong><em></em><i></i><span></span>
-    ${[...lanes].map((key, i) => `<b style="left:${50 + (i - 3.5) * 68 / 7.5}%">${key.toUpperCase()}</b>`).join('')}`
+    ${[...lanes].map(key => `<b>${key.toUpperCase()}</b>`).join('')}`
   const pads = stage.querySelectorAll('b')
+  pads.forEach((pad, i) => { pad.style.left = `${50 + (i - 3.5) * 68 / 7.5}%` })
   const note = stage.querySelector('i')!
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let practice = false, phrase = 0, cursor = 0, hits = 0, attempts = 0, streak = 0

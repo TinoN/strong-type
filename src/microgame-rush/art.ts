@@ -13,7 +13,7 @@ const g = (t: string, s: string, extra = '') => `<g transform="${t}" ${extra}>${
     `<rect x="${x}" y="${y}" width="${a}" height="${b}" rx="${rad}" ${attrs(c, w, k)}/>`,
   repeat = (n: number, fn: (index: number) => string) => Array.from({ length: n }, (_, i) => fn(i)).join(''),
   txt = (x: number, y: number, str: string, size: number, c = milk, anchor = 'start', weight = 700) =>
-    `<text x="${x}" y="${y}" style="fill:${c};font:${weight} ${size}px/1 Fredoka,sans-serif;text-anchor:${anchor};letter-spacing:.025em">${str}</text>`,
+    `<text x="${x}" y="${y}" fill="${c}" font-weight="${weight}" font-size="${size}" font-family="Fredoka,sans-serif" text-anchor="${anchor}" letter-spacing=".025em">${str}</text>`,
   spark = (x: number, y: number, s: number, c = milk) =>
     g(`translate(${x} ${y}) scale(${s})`, p('M0 -16 Q1 -2 12 0 Q2 1 0 16 Q-1 2 -12 0 Q-2 -1 0 -16', c, 2)),
   star = (x: number, y: number, s: number, c = sun) =>

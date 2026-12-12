@@ -722,7 +722,7 @@ art.forEach((a, i) => {
   a.addEventListener('load', show)
   if (a.complete) show()
 })
-restore()
+if (!document.body.classList.contains('course')) restore()
 start()
 new ResizeObserver(() => paint()).observe(root)
 reduce.addEventListener('change', () => paint())

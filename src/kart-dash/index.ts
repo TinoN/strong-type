@@ -43,7 +43,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
     onKey: drive,
     onFocus: focused => {
       if (active && !focused) {
-        motion?.cancel()
+        if (positions < distance) motion?.cancel()
         deck.clearShift()
       }
       active = focused
