@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dungeon Rooms · Strong Type</title>
+    <link rel="icon" href="/blank.svg" />
+    <script type="module" src="/src/dungeon-rooms/game.ts"></script>
+  </head>
+  <body>
+    <main id="bell-game" aria-label="Dungeon Rooms, stage 5 exact typing">
+      <div class="bell-wrap"></div>
+      <div class="bell-controls" aria-label="Dungeon settings">
+        <div class="bell-options" role="group" aria-label="Number of rooms">
+          <span>Rooms</span><button type="button" data-pref="roomCount" data-pick="3">3</button
+          ><button type="button" data-pref="roomCount" data-pick="5">5</button>
+        </div>
+        <div class="bell-options" role="group" aria-label="Inscription length">
+          <span>Inscriptions</span
+          ><button type="button" data-pref="inscriptions" data-pick="short">Short</button
+          ><button type="button" data-pref="inscriptions" data-pick="long">Long</button>
+        </div>
+        <button type="button" class="bell-again">Restart</button>
+      </div>
+      <p>Correct misses in place, with no time limit. Speed only affects points.</p>
+    </main>
+  </body>
+</html>

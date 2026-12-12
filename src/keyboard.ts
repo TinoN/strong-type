@@ -4,6 +4,9 @@ const colour = (finger: number) => colours[mirror(finger)]!
 const zones = ['`1qaz', '2wsx', '3edc', '45rtfgvb', '', ' ', '67yuhjnm', '8ik,', '9ol.', "0-=p[];'/\\"]
 const shifted = '~!@#$%^&*()_+{}|:"<>?'
 const unshifted = "`1234567890-=[]\\;',./"
+export const baseKey = (key: string) => key && (unshifted[shifted.indexOf(key)] ?? key.toLowerCase())
+export const needsShift = (key: string) => key !== baseKey(key)
+const withShift = (key: string) => shifted[unshifted.indexOf(key)] ?? key.toUpperCase()
 const rows = [
   ['', 0, '`1234567890-=', 'delete', 2],
   ['tab', 1.5, 'qwertyuiop[]', '\\', 1.5],
@@ -21,7 +24,9 @@ function draw<T extends keyof SVGElementTagNameMap>(parent: SVGElement, tag: T, 
   return element
 }
 
-export function keyboard(svg: SVGSVGElement, press: (character: string) => void) {
+export function keyboard(svg: SVGSVGElement, press: (character: string) => void, toggleShift?: () => void) {
+  const shifts: SVGGElement[] = []
+  let armed = false
   const keys = new Map<string, Key>()
   function key(x: number, y: number, units: number, label: string) {
     const width = units * 48
@@ -32,7 +37,11 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void)
       keys.set(label, { group, finger, x: x + width / 2, y: y + 35 })
       group.style.setProperty('--finger', colour(finger))
       draw(group, 'rect', { x: x + 11, y: y + 38, width: width - 22, height: 3, rx: 1.5, fill: colour(finger) })
-      group.onclick = () => press(label)
+      group.onclick = () => press(armed ? withShift(label) : label)
+    } else if (label === 'shift' && toggleShift) {
+      shifts.push(group)
+      group.classList.add('shift-key')
+      group.onclick = toggleShift
     }
     if (label === 'f' || label === 'j') {
       draw(group, 'rect', { x: x + 19, y: y + 33, width: 10, height: 2, rx: 1, fill: '#26234788' })
@@ -53,15 +62,29 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void)
   const move = gloves(svg, keys)
   let lit: Key | undefined
   return {
+    setShift(active: boolean) {
+      if (active === armed) return
+      armed = active
+      for (const group of shifts) {
+        group.classList.toggle('armed', armed)
+        group.querySelector('text')!.textContent = armed ? 'shift on' : 'shift'
+      }
+      for (const symbol of unshifted) {
+        keys.get(symbol)!.group.querySelector('text')!.textContent = armed ? withShift(symbol) : symbol
+      }
+    },
     guide(character: string) {
       lit?.group.classList.remove('lit')
-      lit = keys.get(character)
+      lit = keys.get(toggleShift ? baseKey(character) : character)
+      const opposite = lit && lit.finger < 5 ? 1 : 0
+      shifts.forEach((group, i) => group.classList.toggle('shift-guide', needsShift(character) && i === opposite))
       lit?.group.classList.add('lit')
       move(lit)
       return lit ? colour(lit.finger) : 'white'
     },
     tap(character: string, correct: boolean) {
-      const group = keys.get(unshifted[shifted.indexOf(character)] ?? character)?.group
+      if (toggleShift && matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const group = keys.get(baseKey(character))?.group
       if (!group) return
       if (correct) group.animate([{ transform: 'translateY(3px)' }, { transform: 'none' }], 110)
       else group.firstElementChild!.animate([{ fill: '#ff4b4b' }, { fill: '#ff4b4b' }], 260)

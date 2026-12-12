@@ -1,0 +1,126 @@
+main {
+  text-align: center;
+}
+.deck {
+  text-align: left;
+}
+.prompt.done i {
+  opacity: 1;
+}
+.screen canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  max-width: none;
+  max-height: none;
+  display: block;
+  margin: 0;
+}
+.screen:focus {
+  outline-offset: 0;
+}
+.focus-hint {
+  left: 9.5%;
+  bottom: 3.5%;
+  padding: 1.06cqw 1.8cqw;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+[hidden] {
+  display: none !important;
+}
+
+.prompt b {
+  font-weight: 700;
+}
+.bell-long {
+  font-size: clamp(18px, 3.2cqw, 22px);
+  letter-spacing: 0.07em;
+}
+.bell-error b {
+  color: #ffaca4;
+  background: #8a233f;
+  border-radius: 4px;
+  text-decoration-color: #ff6969 !important;
+}
+.how-to {
+  color: var(--fg-2, #35364b);
+  margin: 12px auto 10px;
+  padding: 0;
+  max-width: none;
+  font:
+    500 14px/1.4 Fredoka,
+    sans-serif;
+  text-align: center;
+}
+.bell-controls {
+  font:
+    500 14px/1.3 Fredoka,
+    sans-serif;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 2px 0;
+  margin: 0;
+}
+.bell-options {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+}
+.bell-options span {
+  color: var(--fg-2, #35364b);
+  padding-right: 4px;
+}
+button {
+  position: relative;
+  appearance: none;
+  background: var(--bg-1, #efeffb);
+  box-shadow: none;
+  border-radius: 10px;
+  padding: 6px 12px;
+  min-height: 32px;
+  min-width: 35px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font:
+    550 14px/1.2 Fredoka,
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  margin: 0;
+  border: 1px solid var(--line-2, #dbdceb);
+  color: var(--fg-1, #22243a);
+  cursor: pointer;
+}
+button:hover {
+  box-shadow: inset 0 0 0 1px #6c98be;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent, #685eda);
+  outline-offset: 1px;
+}
+button[aria-pressed='true'] {
+  background: #254765;
+  border-color: #407aaa;
+  color: white;
+}
+button.bell-again {
+  color: var(--fg-1, #22243a);
+  background: transparent;
+  min-width: 86px;
+}
+@container (width < 490px) {
+  .focus-hint {
+    font-size: clamp(10px, 3.4cqw, 13px);
+  }
+  .bell-long {
+    font-size: 18px;
+    letter-spacing: 0.04em;
+  }
+}

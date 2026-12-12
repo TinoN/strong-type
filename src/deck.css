@@ -103,3 +103,8 @@ main { max-width: 770px; margin: auto; padding: clamp(10px, 5vh, 48px) 10px 0; }
 .how-to { text-align: center; margin: 18px 8px; }
 footer { text-align: center; margin: 0 10px 24px; }
 footer a { color: #463397; text-underline-offset: .2em; }
+.shift-key { cursor: pointer; }
+.shift-guide .cap { stroke: #ff86ad; stroke-width: 2.75; }
+.shift-guide text { fill: #ffceec; font-weight: 600; }
+.shift-key.armed .cap { fill: #bd366e; stroke: #ffc9e1; stroke-width: 2; }
+.shift-key.armed text { fill: white; }

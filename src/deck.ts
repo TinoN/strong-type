@@ -1,4 +1,4 @@
-import { keyboard } from './keyboard'
+import { baseKey, keyboard, needsShift } from './keyboard'
 import './deck.css'
 
 type Scene = {
@@ -8,6 +8,7 @@ type Scene = {
   tint?: string
   content: HTMLElement
   onKey: (character: string) => void
+  exact?: { onShift: (active: boolean) => void }
   onFocus?: (active: boolean) => void
 }
 
@@ -34,10 +35,21 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
   const current = prompt.querySelector('b')!
   const guidance = deck.querySelector('.guidance')!
   const svg = deck.querySelector('svg')!
+  let armed = false
+  function setShift(active: boolean) {
+    if (armed === active) return
+    armed = active
+    keys.setShift(active)
+    scene.exact?.onShift(active)
+  }
   const keys = keyboard(svg, character => {
     screen.focus({ preventScroll: true })
+    setShift(false)
     scene.onKey(character)
-  })
+  }, scene.exact ? () => {
+    screen.focus({ preventScroll: true })
+    setShift(!armed)
+  } : undefined)
   deck.style.backgroundColor = scene.tint ?? '#1d1b3f'
   screen.setAttribute('aria-label', scene.name)
   deck.querySelector('.name')!.textContent = [scene.name, scene.reference].filter(Boolean).join(' · ')
@@ -56,14 +68,18 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
   screen.onkeydown = event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.key.length !== 1) return
     event.preventDefault()
-    if (!event.repeat) scene.onKey(event.key.toLowerCase())
+    if (event.repeat) return
+    setShift(false)
+    scene.onKey(scene.exact ? event.key : event.key.toLowerCase())
   }
   // Keep the screen focused through pointer input so a key click never pauses the scene.
   svg.onmousedown = event => event.preventDefault()
   return {
+    clearShift: () => setShift(false),
     show(text: string, cursor: number, streak: number, hits: number, attempts: number) {
       const next = text[cursor] ?? ''
-      const instruction = next ? `Type ${next === ' ' ? 'space' : next}.` : ''
+      const key = scene.exact && needsShift(next) ? `Shift plus ${baseKey(next)}` : next
+      const instruction = key ? `Type ${key === ' ' ? 'space' : key}.` : ''
       if (instruction !== cue) {
         cue = instruction
         screen.setAttribute('aria-description', `${cue} ${scene.howTo}`)
@@ -71,7 +87,7 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
       }
       prompt.querySelector('i')!.textContent = text.slice(0, cursor)
       current.textContent = next === ' ' ? '␣' : next
-      current.style.textDecorationColor = keys.guide(next.toLowerCase())
+      current.style.textDecorationColor = keys.guide(scene.exact ? next : next.toLowerCase())
       prompt.querySelector('span')!.textContent = text.slice(cursor + 1)
       prompt.scrollLeft = current.offsetLeft - prompt.clientWidth / 2
       stats.textContent = `Streak ${streak}` + (attempts ? ` · ${Math.round(hits / attempts * 100)}% right` : '')

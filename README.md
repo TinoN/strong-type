@@ -11,7 +11,9 @@ The release shell has a shared keyboard deck, but no levels or scoring policy ye
 
 ## Shared keyboard deck
 
-`mountDeck` in `src/deck.ts` takes a scene element, name, optional reference and dark tint, instructions and input callbacks. The scene owns its artwork and rules. Fit artwork to the 750 × 260 slot; keep level-specific type and palettes inside it. Call `show` with the prompt, zero-based cursor, streak, hits and attempts, and `feedback` on each accepted keystroke. Use unshifted US characters and spaces for guided prompts. Both pointer and physical keys feed `onKey`; `onFocus` reports focus changes. Keys and gloves belong to the deck, not the scene.
+`mountDeck` in `src/deck.ts` takes a scene element, name, optional reference and dark tint, instructions and input callbacks. The scene owns its artwork and rules. Fit artwork to the 750 × 260 slot; keep level-specific type and palettes inside it. Call `show` with the prompt, zero-based cursor, streak, hits and attempts, and `feedback` on each accepted keystroke. By default, prompts use unshifted US characters and spaces. Opt into `exact: { onShift }` for case-sensitive input, opposite Shift guidance and one-shot drawn Shift. Call `clearShift()` when restarting. Both pointer and physical keys feed `onKey`; `onFocus` reports focus changes. Keys and gloves belong to the deck, not the scene.
+
+For the standalone Dungeon Rooms prototype, run `npx --no-install vite --host 127.0.0.1` and open `/dungeon-rooms.html` on that server. Start with three short inscriptions or choose five rooms and longer lines. Type each character exactly, correcting misses in place. Changing either setting restarts the route. Time only affects bonus points. The prototype keeps scores in memory and is not an entry point in the release build.
 
 Fredoka Latin variable weight comes from `@fontsource-variable/fredoka` 5.3.1. Its SIL Open Font License is in `public/fonts`.
 
