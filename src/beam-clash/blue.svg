@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 260" width="1500" height="520" stroke-linejoin="round" stroke-linecap="round" fill-rule="nonzero">
+<g transform="translate(296 134) rotate(0) scale(1 1)" >
+<path d="M-10 -12L137 -32V37L-9 12Z" fill="#00b5ff" stroke="none" stroke-width="1" ></path>
+<path d="M-7 -7L137 -18V19L-9 7Z" fill="#fff" stroke="none" stroke-width="1" ></path>
+<ellipse cx="-9" cy="1" rx="8" ry="14" fill="#00b5ff" stroke="none" stroke-width="1" ></ellipse>
+<ellipse cx="-9" cy="1" rx="6" ry="7" fill="#fff" stroke="none" stroke-width="1" ></ellipse>
+<path d="M134.00,21.00 137.00,22.00 137.00,20.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M49.00,6.00 137.00,9.00 137.00,3.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M35.00,43.00 137.00,46.00 137.00,40.00Z" fill="#fff" stroke="none" stroke-width="1" ></path>
+<path d="M134.00,52.00 137.00,56.00 137.00,48.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M129.00,1.00 137.00,4.00 137.00,-2.00Z" fill="#fff256" stroke="none" stroke-width="1" ></path>
+<path d="M123.00,-6.00 137.00,-3.00 137.00,-9.00Z" fill="#fff256" stroke="none" stroke-width="1" ></path>
+<path d="M8.00,26.00 137.00,30.00 137.00,22.00Z" fill="#fff" stroke="none" stroke-width="1" ></path>
+<path d="M76.00,21.00 137.00,25.00 137.00,17.00Z" fill="#00b5ff" stroke="none" stroke-width="1" ></path>
+<path d="M136.00,-8.00 137.00,-6.00 137.00,-10.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M98.00,30.00 137.00,32.00 137.00,28.00Z" fill="#fff" stroke="none" stroke-width="1" ></path>
+<path d="M86.00,34.00 137.00,35.00 137.00,33.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M40.00,-24.00 137.00,-21.00 137.00,-27.00Z" fill="#fff256" stroke="none" stroke-width="1" ></path>
+<path d="M109.00,13.00 137.00,14.00 137.00,12.00Z" fill="#00b5ff" stroke="none" stroke-width="1" ></path>
+<path d="M114.00,-24.00 137.00,-20.00 137.00,-28.00Z" fill="#fff256" stroke="none" stroke-width="1" ></path>
+<path d="M31.00,42.00 137.00,44.00 137.00,40.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M76.00,9.00 137.00,13.00 137.00,5.00Z" fill="#fff256" stroke="none" stroke-width="1" ></path>
+<path d="M61.00,26.00 137.00,27.00 137.00,25.00Z" fill="#fff256" stroke="none" stroke-width="1" ></path>
+<path d="M26.00,19.00 137.00,21.00 137.00,17.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M115.00,-37.00 137.00,-33.00 137.00,-41.00Z" fill="#00b5ff" stroke="none" stroke-width="1" ></path>
+<path d="M39.00,13.00 137.00,17.00 137.00,9.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M103.00,2.00 137.00,4.00 137.00,0.00Z" fill="#fff" stroke="none" stroke-width="1" ></path>
+<path d="M124.00,-23.00 137.00,-20.00 137.00,-26.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M72.00,41.00 137.00,42.00 137.00,40.00Z" fill="#00b5ffdd" stroke="none" stroke-width="1" ></path>
+<path d="M92.00,-3.00 137.00,-2.00 137.00,-4.00Z" fill="#fff" stroke="none" stroke-width="1" ></path>
+<path d="M-2 0l-21 -36l34 13l22 -30l31 12l18 -16" fill="none" stroke="#fff" stroke-width="2" ></path>
+<path d="M-2 0l-21 36l34 -13l22 30l31 -12l18 16" fill="none" stroke="#fff" stroke-width="2" ></path>
+</g>
+</svg>
