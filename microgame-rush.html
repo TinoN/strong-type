@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Microgame Rush · Stage 6 speed practice · Strong Type</title>
+    <link rel="icon" href="/blank.svg" />
+    <script type="module" src="/src/microgame-rush/main.ts"></script>
+  </head>
+  <body>
+    <main id="rush" aria-label="Stage 6 speed practice">
+      <div class="rushHost"></div>
+      <span role="status" class="rushResult" hidden></span>
+      <div class="rushConfig">
+        <div
+          class="rushChoices"
+          role="group"
+          aria-label="Restart with this command"
+        >
+          <span>First up</span>
+          <button type="button" data-word="slurp">Slurp</button>
+          <button type="button" data-word="chomp">Chomp</button>
+          <button type="button" data-word="pluck">Pluck</button>
+          <button type="button" data-word="pump">Pump</button>
+          <button type="button" data-word="hatch">Hatch</button>
+        </div>
+        <div class="rushCuts" role="group" aria-label="Hold each punchline for">
+          <span>Hold</span>
+          <button type="button" data-ms="350">0.35s</button>
+          <button type="button" data-ms="700">0.7s</button>
+          <button type="button" data-ms="1400">1.4s</button>
+        </div>
+        <button type="button" class="rushPractice" hidden>Practice</button>
+        <button type="button" class="rushReset">Restart</button>
+      </div>
+    </main>
+  </body>
+</html>
