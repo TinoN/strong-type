@@ -9,6 +9,18 @@ The release shell has a shared keyboard deck, but no levels or scoring policy ye
 
 `npm run migrate` uses the development binding and ignored `.wrangler/local` state only. Append numbered migrations, never change applied ones. Reapply and check the disabled switch with `npx wrangler d1 execute DB --local --persist-to .wrangler/local --command='SELECT * FROM ranking_gate'`. Use a fresh persist directory for destructive rehearsals. Never use remote bindings in development. The status endpoint deliberately cannot turn ranking on, even if the database changes. Only the separate loopback rehearsal below can exercise ranking. No release build includes those handlers.
 
+## Beginner journey (local, before game integration)
+
+Run `npx --no-install vite --host 127.0.0.1` and open `/journey.html`. Start opens the first guided warm-up. The page deliberately supplies an empty registry: it cannot award a finish or substitute practice for a missing game. The release keyboard check and the individual games are unchanged.
+
+`await mountJourney(root, games)` in `src/journey/index.ts` returns a cleanup function. Register a `mount(root, hooks)` per stable route ID, also returning cleanup. Use the route's approved default prompts and options. Keep a game’s own artwork, keyboard deck, focus pause and scoring. The journey owns navigation, so leave standalone replay and settings outside the registered round.
+
+- Call `onPosition(target)` once before each position, including repeated letters and Space, even when practice was skipped. Guide the same target on the game deck. Pass the **expected** character, never the typed one. Call `onMiss(missesAtPosition)` on a miss, counting from one and resetting only on a correct key. Adapters must read the active deck target on each advance, not forward sparse first-use announcements, previews, groups or objects. A new position clears the drill even when its character repeats. At two the journey offers a modal drill; pause on blur and keep the cursor for resume.
+- Use `positionScore()` from `src/journey/progress.ts` or equivalent game scoring. Call `attempt(correct)` once per accepted character, not for Shift or held repeats. It signals the second miss; `result()` gives `{ positions, firstTries }`. Deck accuracy still counts attempts.
+- Call `onFinish({ positions, firstTries })` once after a full default round only. Never emit it for a drill, shortened round or abandoned run. The journey rejects other lengths and ignores stale callbacks. Practice and bonus timers never gate Next.
+
+IndexedDB `typing-progress/private` keeps a separate `journey` record: schema 1, best first-try counts by finished ID, next ID, stars and chapter badges. A changed prompt set needs a compatible migration or new IDs. Transactions reread the current record before updates. An unreadable record or failed write leaves that tab playable in memory. Diagnostic backups, restores and resets still apply only to `current`. Nothing uploads journey data.
+
 ## Rhythm Duel (local stage 2 prototype)
 
 With `npm run dev`, open `http://127.0.0.1:8787/?level=rhythm-duel`. Press Play, listen to Zip, then answer as Kit using the lit keys or taps. Enter or Space pauses and resumes with the stage focused. Hear again repeats the call without resetting your place. The backing track rests after twelve beats; the prompt waits indefinitely.

@@ -1,61 +1,14 @@
+import { privateRecord } from './private-record'
 import type { RunSummaryV1 } from './run'
 import { advance, empty, InvalidProgress, migrate } from './progress'
 import type { Progress, ProgressRules } from './progress'
 
 type State = { progress: Progress; pending: string[] }
-const storeName = 'private'
 const capacity = 32
-
-function open() {
-  return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('typing-progress', 1)
-    let blocked = false
-    request.onblocked = () => {
-      blocked = true
-      reject(new Error('Storage blocked'))
-    }
-    request.onupgradeneeded = () => request.result.createObjectStore(storeName)
-    request.onerror = () => reject(request.error)
-    request.onsuccess = () => {
-      if (blocked) request.result.close()
-      else resolve(request.result)
-    }
-  })
-}
-
-// A synchronous transform keeps the transaction active. Even a successful
-// put can still abort (for example on quota), so report only on commit.
-async function transaction<T>(transform: (raw: unknown) => { state?: State; result: T },
-  mode: IDBTransactionMode = 'readwrite') {
-  const db = await open()
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const tx = db.transaction(storeName, mode)
-      const store = tx.objectStore(storeName)
-      let result: T
-      let failure: unknown
-      tx.oncomplete = () => resolve(result)
-      tx.onabort = () => reject(failure ?? tx.error ?? new Error('Storage aborted'))
-      const read = store.get('current')
-      read.onsuccess = () => {
-        try {
-          const change = transform(read.result)
-          result = change.result
-          if (change.state) store.put(change.state, 'current')
-        } catch (error) {
-          failure = error
-          tx.abort()
-        }
-      }
-    })
-  } finally {
-    db.close()
-  }
-}
 
 export function saves(rules: ProgressRules) {
   function change<T>(apply: (state: State) => { result: T; changed?: boolean }, backup = false) {
-    return transaction(raw => {
+    return privateRecord<State, T>('current', raw => {
       let migrated = false
       let state: State = { progress: empty(rules), pending: [] }
       if (raw !== undefined) {
@@ -75,7 +28,7 @@ export function saves(rules: ProgressRules) {
   }
 
   function replace(progress: Progress) {
-    return transaction(() => ({ state: { progress, pending: [] }, result: progress }))
+    return privateRecord<State, Progress>('current', () => ({ state: { progress, pending: [] }, result: progress }))
   }
 
   return {

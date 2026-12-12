@@ -2,6 +2,7 @@ const colours = ['#ff5d8f', '#ffa514', '#17c3a2', '#4d8dff', '#a685ff']
 const mirror = (finger: number) => Math.min(finger, 9 - finger)
 const colour = (finger: number) => colours[mirror(finger)]!
 const zones = ['`1qaz', '2wsx', '3edc', '45rtfgvb', '', ' ', '67yuhjnm', '8ik,', '9ol.', "0-=p[];'/\\"]
+export const fingerFor = (key: string) => zones.findIndex(zone => key.length === 1 && zone.includes(key))
 const shifted = '~!@#$%^&*()_+{}|:"<>?'
 const unshifted = "`1234567890-=[]\\;',./"
 export const baseKey = (key: string) => key && (unshifted[shifted.indexOf(key)] ?? key.toLowerCase())
@@ -30,7 +31,7 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
   const keys = new Map<string, Key>()
   function key(x: number, y: number, units: number, label: string) {
     const width = units * 48
-    const finger = zones.findIndex(zone => label.length === 1 && zone.includes(label))
+    const finger = fingerFor(label)
     const group = draw(svg, 'g', { class: finger < 0 ? 'modifier' : 'key' })
     draw(group, 'rect', { class: 'cap', x: x + 2, y: y + 2, width: width - 4, height: 43, rx: 8 })
     if (finger >= 0) {
@@ -83,7 +84,7 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
       return lit ? colour(lit.finger) : 'white'
     },
     tap(character: string, correct: boolean) {
-      if (toggleShift && matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const group = keys.get(baseKey(character))?.group
       if (!group) return
       if (correct) group.animate([{ transform: 'translateY(3px)' }, { transform: 'none' }], 110)
