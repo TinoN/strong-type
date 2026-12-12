@@ -1,0 +1,65 @@
+.block-mine {
+  width: 100%;
+  height: 100%;
+  background: url('./mine.png') center / cover;
+  display: grid;
+  place-items: center;
+  image-rendering: pixelated;
+}
+.block-mine strong {
+  z-index: 1;
+  position: absolute;
+  top: 5%;
+  padding: .45cqw 1.6cqw;
+  font-size: clamp(11px, 2.6cqw, 20px);
+  font-weight: 600;
+  color: #fff6c5;
+  background: #211c29f5;
+  box-shadow: 0 .4cqw #110e17;
+  border: 2px solid #ffbc4a;
+}
+.block-mine strong:has(+ div:empty) {
+  top: auto;
+  font-size: 4cqw;
+  padding: 1cqw 3cqw;
+}
+.block-mine > div { display: flex; margin-top: 2cqw; }
+.block-mine div span {
+  width: 11cqw;
+  aspect-ratio: 1;
+  background: url('./blocks.png') 0 0 / 1000% 200%;
+  box-shadow: 0 .8cqw #282632;
+}
+.block-mine .gold {
+  background-position-y: bottom;
+  transform: scale(1.15);
+  box-shadow: 0 .7cqw #954115, 0 0 4cqw #ff9415;
+}
+.block-mine .mined { visibility: hidden; }
+.mine-dust {
+  position: absolute;
+  width: 11cqw;
+  pointer-events: none;
+}
+.mine-dust::before {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 1.4cqw;
+  height: 1.4cqw;
+  box-shadow: -5cqw -2cqw #ff9021, 4cqw 3cqw #ffe16b, 1cqw -4cqw #fff9ba,
+    -2cqw 5cqw #ffad16, 5cqw -3cqw #ff9021, -5cqw 2cqw #fff9ba;
+}
+#mine + footer button {
+  font: inherit;
+  padding: 8px 24px;
+  background: #272534;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+@container (width < 480px) {
+  .block-mine strong { top: 3%; }
+  .block-mine + .focus-hint { bottom: 3%; }
+}
