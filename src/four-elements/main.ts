@@ -1,4 +1,4 @@
-import { mountDeck } from '../deck'
+import { mountDeck, inRound } from '../deck'
 import type { SceneCue } from '../sound/cues'
 import './style.css'
 
@@ -596,10 +596,10 @@ function update() {
   const current = pages[Math.min(page, pages.length - 1)]!
   deck.show(done ? '' : current.text, pos, streak, solved, attempts)
   if (done) {
-    host.querySelector('.prompt b')!.textContent = 'Play again'
+    host.querySelector('.prompt b')!.textContent = inRound() ? '' : 'Play again'
     screen.setAttribute(
       'aria-description',
-      `All four elements mastered. ${points} points. ${first} of ${prefs.roundKeys} first try. ${bonus} speed bonus. Press Enter for another round.`,
+      `All four elements mastered. ${points} points. ${first} of ${prefs.roundKeys} first try. ${bonus} speed bonus.${inRound() ? '' : ' Press Enter for another round.'}`,
     )
     host.querySelector('.guidance')!.textContent = screen.getAttribute('aria-description')
     again.querySelector('span')!.textContent = 'Play again'

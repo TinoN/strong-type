@@ -28,6 +28,8 @@ function draw<T extends keyof SVGElementTagNameMap>(parent: SVGElement, tag: T, 
 export function keyboard(svg: SVGSVGElement, press: (character: string) => void, toggleShift?: () => void) {
   const shifts: SVGGElement[] = []
   let armed = false
+  let exact = !!toggleShift
+  let enter: SVGGElement | undefined
   const keys = new Map<string, Key>()
   function key(x: number, y: number, units: number, label: string) {
     const width = units * 48
@@ -39,11 +41,11 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
       group.style.setProperty('--finger', colour(finger))
       draw(group, 'rect', { x: x + 11, y: y + 38, width: width - 22, height: 3, rx: 1.5, fill: colour(finger) })
       group.onclick = () => press(armed ? withShift(label) : label)
-    } else if (label === 'shift' && toggleShift) {
+    } else if (label === 'shift') {
       shifts.push(group)
-      group.classList.add('shift-key')
-      group.onclick = toggleShift
-    }
+      group.classList.toggle('shift-key', exact)
+      group.onclick = () => { if (exact) toggleShift?.() }
+    } else if (label === 'return') enter = group
     if (label === 'f' || label === 'j') {
       draw(group, 'rect', { x: x + 19, y: y + 33, width: 10, height: 2, rx: 1, fill: '#26234788' })
     }
@@ -63,6 +65,12 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
   const move = gloves(svg, keys)
   let lit: Key | undefined
   return {
+    // A stage keyboard serves decks with and without case-sensitive Shift in turn.
+    setExact(active: boolean) {
+      exact = active
+      for (const group of shifts) group.classList.toggle('shift-key', exact)
+    },
+    enter: enter!,
     setShift(active: boolean) {
       if (active === armed) return
       armed = active
@@ -74,9 +82,10 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
         keys.get(symbol)!.group.querySelector('text')!.textContent = armed ? withShift(symbol) : symbol
       }
     },
+    get lit() { return !!lit },
     guide(character: string) {
       lit?.group.classList.remove('lit')
-      lit = keys.get(toggleShift ? baseKey(character) : character)
+      lit = keys.get(exact ? baseKey(character) : character)
       const opposite = lit && lit.finger < 5 ? 1 : 0
       shifts.forEach((group, i) => group.classList.toggle('shift-guide', needsShift(character) && i === opposite))
       lit?.group.classList.add('lit')
@@ -168,5 +177,68 @@ function gloves(svg: SVGSVGElement, keys: Map<string, Key>) {
     })
     cancelAnimationFrame(frame)
     render()
+  }
+}
+
+// One drawn keyboard shared by every deck on the journey stage, including decks inside game frames.
+// Decks attach in turn: the newest one receives taps and draws its guide; releasing it restores the one beneath,
+// so a drill over a game hands the keys back with the game's lit key and Shift intact.
+export type Player = { exact: boolean; press(character: string): void; toggleShift(): void }
+export type Hand = { guide(character: string): string; tap(character: string, correct: boolean): void; setShift(active: boolean): void; release(): void; cap(): Element | null }
+export type Keys = { attach(player: Player): Hand; tint(colour: string): void }
+
+export function stageKeyboard(svg: SVGSVGElement, events: { change(): void; tint(colour: string): void }) {
+  type Entry = { player: Player; target: string; shift: boolean }
+  const stack: Entry[] = []
+  const top = () => stack.at(-1)
+  const board = keyboard(svg, character => top()?.player.press(character), () => top()?.player.toggleShift())
+  // Keep focus where it is, in a game frame too, so a tap never pauses the scene.
+  svg.onmousedown = event => event.preventDefault()
+  function draw() {
+    const entry = top()
+    board.setExact(!!entry?.player.exact)
+    board.setShift(!!entry?.shift)
+    board.guide(entry?.target ?? '')
+    events.change()
+  }
+  const colourOf = (character: string, exact: boolean) => {
+    const finger = fingerFor(exact ? baseKey(character) : character)
+    return finger >= 0 ? colour(finger) : 'white'
+  }
+  return {
+    board,
+    get lit() { return board.lit },
+    clear() {
+      stack.length = 0
+      draw()
+    },
+    tint: events.tint,
+    attach(player: Player): Hand {
+      const entry: Entry = { player, target: '', shift: false }
+      stack.push(entry)
+      draw()
+      return {
+        guide(character) {
+          entry.target = character
+          if (top() === entry) {
+            board.guide(character)
+            events.change()
+          }
+          return colourOf(character, player.exact)
+        },
+        tap(character, correct) { if (top() === entry) board.tap(character, correct) },
+        cap: () => top() === entry ? svg.querySelector('.lit .cap') : null,
+        setShift(active) {
+          entry.shift = active
+          if (top() === entry) board.setShift(active)
+        },
+        release() {
+          const index = stack.indexOf(entry)
+          if (index < 0) return
+          stack.splice(index, 1)
+          draw()
+        },
+      }
+    },
   }
 }

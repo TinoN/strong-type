@@ -1,4 +1,4 @@
-import { mountDeck } from '../deck'
+import { mountDeck, inRound } from '../deck'
 import { theClash, type Effect } from './clash'
 import './style.css'
 
@@ -119,9 +119,9 @@ function show(event: Effect, previous = '') {
     summary.querySelector<HTMLElement>('.replay')!.textContent = `+${bonus} for pace · Click to play again`
     screen.setAttribute(
       'aria-description',
-      `Duel won. ${points} points. ${clean} of ${hits} right on the first try. Press Enter to play again.`,
+      `Duel won. ${points} points. ${clean} of ${hits} right on the first try.${inRound() ? '' : ' Press Enter to play again.'}`,
     )
-    main.querySelector<HTMLElement>('.prompt span')!.textContent = 'Enter to replay'
+    if (!inRound()) main.querySelector<HTMLElement>('.prompt span')!.textContent = 'Enter to replay'
   }
   cue()
   flair({ won, event, index: Math.max(0, spell - (event === 'cast' ? 1 : 0)), pct: won ? 1 : at / word.length })

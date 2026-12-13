@@ -1,4 +1,4 @@
-import { mountDeck } from '../deck'
+import { mountDeck, inRound } from '../deck'
 import { art, still, c, px, frame, ink, white, stamp, star, gem, jewels, type Color } from './art'
 import './style.css'
 
@@ -136,7 +136,7 @@ function input(ch: string) {
       start = null
       screen.setAttribute(
         'aria-label',
-        `All ${rows} rows clear. Score ${score}. ${first} of ${hits} on the first try. Press Enter to play again.`,
+        `All ${rows} rows clear. Score ${score}. ${first} of ${hits} on the first try.${inRound() ? '' : ' Press Enter to play again.'}`,
       )
     }
   } else {

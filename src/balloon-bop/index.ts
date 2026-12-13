@@ -82,7 +82,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
       { transform: `translate(${dx}px, ${drop ? 24 : -23}px)`, offset: .45 },
       { transform: 'none' },
     ], duration)
-    if (example) press = game.querySelector('.lit .cap')?.animate([
+    if (example) press = deck.litCap()?.animate([
       { transform: 'none' }, { transform: 'translateY(5px)', fill: '#1671d0' }, { transform: 'none' },
     ], { delay: 400, duration: 800 })
   }

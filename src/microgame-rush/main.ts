@@ -1,4 +1,4 @@
-import { mountDeck } from '../deck'
+import { mountDeck, inRound } from '../deck'
 import { acts, meter, renderScene, type Act, type Phase } from './art'
 import type { SceneCue } from '../sound/cues'
 import './style.css'
@@ -94,7 +94,7 @@ function start(only?: Act, initial = false) {
     show('win')
     host.querySelector('.prompt')!.textContent = `${score} pts`
     hint.hidden = true
-    screen.setAttribute('aria-description', `Finished with ${score} points. Press Enter to play again.`)
+    screen.setAttribute('aria-description', `Finished with ${score} points.${inRound() ? '' : ' Press Enter to play again.'}`)
     reset.textContent = 'Play again'
     if (firstMiss) {
       practice.hidden = false

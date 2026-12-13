@@ -6,3 +6,30 @@ body main { padding: 0; }
 /* After the last key the journey keeps only the scene; everything under it steps away. */
 body.landed .deck > :not(.screen), body.landed .how-to, body.landed .focus-hint { opacity: 0; transition: opacity .2s ease-in; }
 body.landed .deck { box-shadow: none; }
+/* A round shows only its deck's picture and prompt strip, filling the frame the stage sized for them.
+   Visibility, not display, hides the rest so every game keeps updating its own hidden lines. */
+html.staged-round, html.staged-round body { height: 100%; overflow: hidden; }
+html.staged-round body { visibility: hidden; margin: 0; background: none; }
+html.staged-round .deck.staged { position: fixed; inset: 0; z-index: 10; visibility: visible; }
+.round-pills {
+  position: absolute; top: 2.2cqw; right: 2.2cqw; z-index: 5; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px;
+  max-width: 70%; font: 600 13px/1.2 Fredoka, sans-serif; cursor: default;
+}
+.round-pills :is(.mix, .panel) { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; background: none; box-shadow: none; border: 0; }
+.round-pills :is(.mix, .panel) .block { display: flex; gap: 6px; margin: 0; padding: 0; background: none; border: 0; }
+.round-pills button {
+  display: inline-flex; align-items: center; gap: .35em; min-height: 28px; padding: 0 .8em; border: 0; border-radius: 99px;
+  font: inherit; color: #1d1b3f; background: #fffffff0; box-shadow: 0 2px #0000004d; cursor: pointer;
+}
+.round-pills button svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* Rhythm Duel styles its buttons by id; a disabled one still needs a solid pill over the picture. */
+.round-pills button:disabled, #rhythm .round-pills button:disabled { opacity: 1; color: #6b6585; background: #e9e6f0; cursor: default; }
+.round-pills button[aria-pressed="false"] { opacity: .75; }
+.round-options { position: relative; }
+.round-options summary { list-style: none; min-height: 28px; padding: 4px .9em; border-radius: 99px; background: #fffffff0; color: #1d1b3f; box-shadow: 0 2px #0000004d; cursor: pointer; }
+.round-options summary::-webkit-details-marker { display: none; }
+.round-options > div {
+  position: absolute; top: calc(100% + 6px); right: 0; display: grid; gap: 8px; justify-items: end; width: max-content; max-width: 60cqw;
+  padding: 8px; border-radius: 12px; background: #fffffff5; color: #1d1b3f; text-align: left;
+  box-shadow: 0 6px 18px #0006; max-height: 60cqh; overflow: auto;
+}

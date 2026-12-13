@@ -1,19 +1,20 @@
 import type { Game, Hooks } from './index'
 import { route, type Level } from './route'
 import { sound } from '../sound'
+import type { Keys } from '../keyboard'
 
 export type RoundFrame = HTMLIFrameElement & {
-  round?: { level: Level; hooks: Hooks; practice: boolean; cleanup?: () => void }
+  round?: { level: Level; hooks: Hooks; practice: boolean; keys?: Keys; cleanup?: () => void }
 }
 
 // Standalone scenes own document selectors, global listeners, animation clocks and CSS.
 // A fresh document gives each mount one lifetime without navigating away from the save.
 function mount(level: Level, entry: string): Game {
-  return (host, hooks, practice = false) => {
+  return (host, hooks, practice = false, keys) => {
     const frame: RoundFrame = document.createElement('iframe')
     frame.title = level.name
     frame.className = 'trail-game'
-    frame.round = { level, hooks, practice }
+    frame.round = { level, hooks, practice, keys }
     const script = document.createElement('script')
     script.type = 'module'
     script.src = entry

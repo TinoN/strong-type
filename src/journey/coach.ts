@@ -1,5 +1,6 @@
 import { mountDeck } from '../deck'
 import { baseKey, needsShift, fingerFor } from '../keyboard'
+import type { Keys } from '../keyboard'
 import { positionScore } from './progress.ts'
 import { sound } from '../sound'
 import { controls } from '../sound/cues'
@@ -28,7 +29,7 @@ export function demonstrate(node: HTMLElement, key: string) {
   }))
 }
 
-type Lesson = { backdrop?: HTMLElement; onDone?: () => void }
+type Lesson = { backdrop?: HTMLElement; onDone?: () => void; keys?: Keys }
 
 export function practice(host: HTMLElement, groups: string[], exact: boolean, difficult = false, lesson: Lesson = {}) {
   const panel = document.createElement('div')
@@ -52,7 +53,7 @@ export function practice(host: HTMLElement, groups: string[], exact: boolean, di
     deck.show(text, cursor, streak, hits, attempts)
   }
   const deck = mountDeck(host, {
-    name: 'Practice', content: panel, howTo: 'Try the lit key or skip practice. No points or time limit.',
+    name: 'Practice', content: panel, howTo: 'Try the lit key or skip practice. No points or time limit.', keys: lesson.keys,
     exact: exact ? { onShift(active) {
       if (group < groups.length) {
         show()
@@ -100,4 +101,5 @@ export function practice(host: HTMLElement, groups: string[], exact: boolean, di
   })
   show()
   host.querySelector<HTMLElement>('.screen')!.focus({ preventScroll: true })
+  return deck
 }

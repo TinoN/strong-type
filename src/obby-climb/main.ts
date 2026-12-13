@@ -1,4 +1,4 @@
-import { mountDeck } from '../deck'
+import { mountDeck, inRound } from '../deck'
 import { courseRenderer, type Climb } from './art'
 import './course.css'
 
@@ -104,11 +104,11 @@ function update(now: number) {
     }
   }
   if (!wasDone && state.travel === state.text.length) {
-    screen.setAttribute('aria-description', 'Summit. Press Enter to play again.')
+    screen.setAttribute('aria-description', `Summit.${inRound() ? '' : ' Press Enter to play again.'}`)
     restart.textContent = 'Play again'
     restart.classList.add('again')
     hint.hidden = true
-    notice.textContent = `Summit. ${state.points} points. ${state.first} of ${state.hits} right on the first try. Press Enter to play again.`
+    notice.textContent = `Summit. ${state.points} points. ${state.first} of ${state.hits} right on the first try.${inRound() ? '' : ' Press Enter to play again.'}`
   }
   art.render(now)
   if (

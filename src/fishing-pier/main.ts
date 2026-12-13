@@ -1,4 +1,4 @@
-import { mountDeck } from '../deck'
+import { mountDeck, inRound } from '../deck'
 import { renderer, type Action, type Effect } from './art'
 import cove from './cove.png'
 import shoal from './shoal.png'
@@ -83,7 +83,7 @@ function sync() {
   deck.show(game.words[game.index] ?? '', game.pos, game.streak, game.clean, game.attempted)
   if (finished()) {
     document.querySelector('.prompt span')!.textContent = 'All caught'
-    screen.setAttribute('aria-description', 'Round complete. Press Enter or select Cast again.')
+    screen.setAttribute('aria-description', inRound() ? 'Round complete.' : 'Round complete. Press Enter or select Cast again.')
   }
 }
 function expose() {
@@ -91,7 +91,7 @@ function expose() {
   paint()
   if (!finished()) return
   again.hidden = false
-  notice.textContent = `Round complete. ${game.words.join(', ')}. ${game.score} points. ${game.clean} of ${game.attempted} letters right on the first try. Press Enter to cast again.`
+  notice.textContent = `Round complete. ${game.words.join(', ')}. ${game.score} points. ${game.clean} of ${game.attempted} letters right on the first try.${inRound() ? '' : ' Press Enter to cast again.'}`
   instructions.textContent = `${game.score} points · ${game.clean} of ${game.attempted} letters right on the first try. Cast again to replay.`
 }
 function type(ch: string) {

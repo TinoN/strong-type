@@ -16,6 +16,7 @@ Finished games, best first-try counts and Skill Keys are saved in your browser's
 ## Features
 
 - **A guided journey** - six illustrated chapters of four games each, played on one game stage. Finish four games to open the next chapter, and each finish flies you along the trail to the next warm-up.
+- **One steady stage** - the map, warm-ups, games and finishes share one full-height layout with the keyboard always in the same place, and Enter presses the main button, such as Play now or Next.
 - **Slow and untimed first** - clock pressure only ever earns bonus points. A word waits for you, so you can take your time and correct as you go.
 - **Coaching where you stumble** - warm-ups and every game show the full keyboard with both guide hands, light the next key and name the finger to use, and a second miss at the same position opens a short drill.
 - **Skill Keys** - twelve keys, from F & J to Mixed typing. Get a key's pattern right on the first try in two different games to earn it; each warm-up names one key to aim for. Stars and badges earned before Skill Keys stay under Records.
@@ -64,6 +65,7 @@ npm run dev       # Local diagnostic harness on loopback, applies local migratio
 npm run build     # Build the static site into dist
 npm test          # Build, then run the progress, ranking, routing and game tests
 npm run check     # Type-check, test and run a production deploy dry run (uploads nothing)
+npm run test:stage  # Walk the journey stage in headless Chrome at four window sizes
 ```
 
 Use these scripts rather than bare `wrangler dev`, which captures local request traces by default. Keep Cloudflare credentials and real player data out of development. GitHub Actions runs `npm run check` on pull requests and deploys pushes to `main`.

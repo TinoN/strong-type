@@ -109,3 +109,24 @@ footer a { color: #463397; text-underline-offset: .2em; }
 .shift-guide text { fill: #ffceec; font-weight: 600; }
 .shift-key.armed .cap { fill: #bd366e; stroke: #ffc9e1; stroke-width: 2; }
 .shift-key.armed text { fill: white; }
+
+/* On the journey stage the deck is only the picture and prompt strip; the stage draws the keyboard.
+   It fills its slot exactly, so a taller slot centres the picture on the deck's own colour. */
+.deck.staged {
+  position: absolute; inset: 0;
+  display: grid; grid-template-rows: minmax(0, 1fr) var(--lane, 46px);
+  padding: 0; border-radius: 0; box-shadow: none;
+  /* Spare height around the picture is a dim backdrop; the strip below keeps the deck's own colour. */
+  background-image: radial-gradient(ellipse at center, #ffffff14, transparent 70%), linear-gradient(#100f29, #100f29);
+  background-size: 100% calc(100% - var(--lane, 46px));
+  background-repeat: no-repeat;
+}
+.staged .screen { align-self: center; width: 100%; }
+.staged .lane { padding: 0 8px; min-width: 0; }
+.staged .lane > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.staged .prompt { line-height: calc(var(--lane, 46px) - 12px); }
+.staged + .how-to { display: none; }
+@container (width < 610px) {
+  .staged .lane { grid-template-columns: 1fr 50% 1fr; font-size: 11px; }
+  .staged .prompt { grid-row: auto; grid-column: auto; }
+}

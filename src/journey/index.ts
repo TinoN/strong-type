@@ -10,6 +10,8 @@ import type { Icon } from './art.ts'
 import { confetti, count, glide, motion, play as animate, spring } from './fx.ts'
 import { sound, soundControl } from '../sound'
 import { controls, finish as medalCues } from '../sound/cues'
+import { stageKeyboard } from '../keyboard'
+import type { Keys } from '../keyboard'
 import './stage.css'
 
 export type Hooks = {
@@ -18,8 +20,11 @@ export type Hooks = {
   onFinish: (result: Finish) => void
   onReady?: () => void
   onError?: () => void
+  onStatus?: (text: string) => void
+  onHowTo?: (text: string) => void
+  onEnter?: () => void
 }
-export type Game = (root: HTMLElement, hooks: Hooks, practice?: boolean) => () => void
+export type Game = (root: HTMLElement, hooks: Hooks, practice?: boolean, keys?: Keys) => () => void
 export type Games = Partial<Record<LevelId, Game>>
 
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', style = '') {
@@ -64,11 +69,37 @@ function scenery(level: Level) {
   return art
 }
 
+// The stage's fixed rows, in CSS pixels: tall windows, then windows under 700 px tall.
+const rowsFor = (tall: boolean) => tall
+  ? { margin: 12, band: 56, cue: 40, lane: 46, actions: 58 }
+  : { margin: 0, band: 46, cue: 34, lane: 40, actions: 50 }
+// Board margin and padding, the two row gaps and the deck's padding around picture and keyboard.
+const chrome = 58
+const keyboardScale = .8
+const pictureRatio = 260 / 750, keyboardRatio = 312 / 750, mapRatio = 768 / 1600
+
+// One stage box for every view: the window height less its margins, never shorter than 560 px.
+export function stageSize(width: number, height: number) {
+  const rows = rowsFor(height >= 700)
+  const total = Math.max(height, 560) - 2 * rows.margin
+  const fixed = rows.band + rows.cue + rows.lane + rows.actions + chrome
+  const picture = Math.floor(Math.min((total - fixed) / (pictureRatio + keyboardScale * keyboardRatio), width - 2 * rows.margin - 64, 1100))
+  const keys = picture * keyboardScale * keyboardRatio
+  const scene = total - fixed - keys
+  const area = scene + rows.lane, art = picture * mapRatio
+  // The map art covers the picture area, keeping the islands' band in view; a taller area shows it whole.
+  const mapTop = area >= art ? (area - art) / 2 : (area - art) * .62
+  return { ...rows, total, picture, keyboard: picture * keyboardScale, keys, scene, mapTop }
+}
+
+type Parts = { area: HTMLElement; cue: HTMLElement; actions: HTMLElement; retract?: boolean }
+type Enter = { word: string; run: () => void }
+
 export async function mountJourney(root: HTMLElement, games: Games) {
   const store = session()
   let progress: Progress = (await store.update()).progress
   let generation = 0
-  type View = { element: HTMLElement; dispose?: () => void; origin?: string }
+  type View = Parts & { dispose?: () => void; origin?: string }
   let current: View | undefined
   let skip: (() => void) | undefined
 
@@ -79,23 +110,34 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       <div class="sky-start"><span class="sky-brand"><span class="sky-bolt">S</span>Strong Type</span></div>
       <h1 class="sky-title" tabindex="-1"><small></small><span></span></h1>
       <div class="sky-wallet">
+        <span class="sky-tally sky-warning" role="note" title="Playing in this tab only. Keep it open to keep your place."
+          aria-label="Playing in this tab only. Keep it open to keep your place.">${icon('spark')}This tab only</span>
         <button type="button" class="sky-tally sky-keys">${icon('key')}<span><b></b>/12</span></button>
         <span class="sky-tally sky-done">${icon('flag')}<span><b></b>/24</span></span>
       </div>
     </header>
-    <div class="sky-view"></div>
+    <div class="sky-board">
+      <div class="sky-cue sky-row"></div>
+      <div class="sky-deckrow">
+        <div class="sky-view sky-row"></div>
+        <div class="sky-kb"><svg class="keyboard" viewBox="0 0 750 312" role="img" aria-label="US keyboard with guide hands"></svg></div>
+      </div>
+      <div class="sky-actions sky-row"></div>
+    </div>
     <div class="sky-veil" aria-hidden="true"></div>
     <canvas class="sky-fx" aria-hidden="true"></canvas>
     <p class="sky-live" role="status" aria-live="polite" aria-atomic="true"></p>`
-  const warning = node('p', 'Playing in this tab only. Keep it open to keep your place.', 'sky-warning')
-  warning.setAttribute('role', 'note')
-  root.replaceChildren(stage, warning)
-  const band = stage.querySelector<HTMLElement>('.sky-band')!
+  root.replaceChildren(stage)
+  document.documentElement.classList.add('sky-page')
   const start = stage.querySelector<HTMLElement>('.sky-start')!
   const brand = stage.querySelector<HTMLElement>('.sky-brand')!
   const title = stage.querySelector<HTMLElement>('.sky-title')!
+  const warning = stage.querySelector<HTMLElement>('.sky-warning')!
   const keysButton = stage.querySelector<HTMLButtonElement>('.sky-keys')!
+  const cueRow = stage.querySelector<HTMLElement>('.sky-cue')!
+  const deckRow = stage.querySelector<HTMLElement>('.sky-deckrow')!
   const view = stage.querySelector<HTMLElement>('.sky-view')!
+  const actionRow = stage.querySelector<HTMLElement>('.sky-actions')!
   const veil = stage.querySelector<HTMLElement>('.sky-veil')!
   const live = stage.querySelector<HTMLElement>('.sky-live')!
   const fx = confetti(stage.querySelector('canvas')!)
@@ -111,9 +153,66 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     then()
   }
 
-  function wallet(keys = skillCount(progress)) {
-    keysButton.querySelector('b')!.textContent = String(keys)
-    keysButton.setAttribute('aria-label', `Your Skill Keys: ${keys} of 12`)
+  function layout() {
+    const size = stageSize(document.documentElement.clientWidth, innerHeight)
+    const px = (value: number) => `${value}px`
+    for (const [name, value] of Object.entries({ '--m': size.margin, '--band': size.band, '--cue': size.cue, '--lane': size.lane,
+      '--act': size.actions, '--H': size.total, '--W': size.picture, '--kbW': size.keyboard, '--kbH': size.keys,
+      '--sceneH': size.scene, '--mapTop': size.mapTop })) stage.style.setProperty(name, px(value))
+    stage.classList.toggle('sky-short', size.margin === 0)
+    stage.classList.toggle('sky-narrow', size.picture < 560)
+  }
+  layout()
+  addEventListener('resize', layout)
+
+  // ---- The stage keyboard and Enter ----
+  // Enter presses the current view's main action. The drawn Return key shows that action's word whenever
+  // no typing key is lit, and a tap on it does the same.
+  let enter: Enter | undefined
+  const keys = stageKeyboard(stage.querySelector<SVGSVGElement>('.sky-kb svg')!, {
+    change: () => cueReturn(),
+    tint: colour => deckRow.style.setProperty('--tint', colour),
+  })
+  const returnKey = keys.board.enter
+  const returnLabel = returnKey.querySelector('text')!
+  function cueReturn() {
+    const cued = !!enter && !keys.lit
+    returnKey.classList.toggle('sky-enter-cue', cued)
+    returnLabel.textContent = cued ? enter!.word : 'return'
+  }
+  function setEnter(value?: Enter) {
+    enter = value
+    cueReturn()
+  }
+  returnKey.addEventListener('click', () => {
+    if (enter && !keys.lit && !leaving()) enter.run()
+  })
+  let waitKeyup = false
+  const leaving = () => !!view.querySelector(':scope > .sky-leaving')
+  // Registered first on the window's capture phase, so it acts before a reveal or flight sees the key.
+  const onEnter = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return
+    if (waitKeyup) return event.preventDefault()
+    if ((event.target as Element | null)?.closest?.('button, a, summary, input, select, textarea, [contenteditable]')) return
+    if (document.querySelector('dialog[open]') || leaving() || !enter) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    waitKeyup = true
+    enter.run()
+  }
+  const onKeyup = (event: KeyboardEvent) => { if (event.key === 'Enter') waitKeyup = false }
+  addEventListener('keydown', onEnter, true)
+  addEventListener('keyup', onKeyup, true)
+  function primary(text: string, run: () => void, glyph: Icon, word: string, after = false) {
+    const item = button(text, run, 'sky-act sky-primary', glyph, after)
+    item.insertAdjacentHTML('beforeend', '<kbd class="sky-enter" aria-hidden="true">⏎</kbd>')
+    item.setAttribute('aria-keyshortcuts', 'Enter')
+    return { item, enter: { word, run: () => { if (!item.disabled) item.click() } } }
+  }
+
+  function wallet(count = skillCount(progress)) {
+    keysButton.querySelector('b')!.textContent = String(count)
+    keysButton.setAttribute('aria-label', `Your Skill Keys: ${count} of 12`)
     const done = Object.keys(progress.best).length
     const finished = stage.querySelector('.sky-done')!
     finished.querySelector('b')!.textContent = String(done)
@@ -128,66 +227,91 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     wallet()
   }
 
-  // Swap the stage's single view. The outgoing picture stays on top while the next one grows in,
-  // so there is never a blank frame; without motion the swap is immediate. The move starts once the
-  // caller has filled the new view (its height is only known then). A held swap keeps the outgoing
-  // picture whole until reveal(), for scenes that load first.
+  // Swap the contents of the cue, picture and button rows. Every row keeps its size, so only the contents
+  // crossfade; without motion the swap is immediate. A held swap keeps the outgoing picture whole until
+  // reveal(), for scenes that load first.
   let holding: (() => void) | undefined
-  function show(element: HTMLElement, dispose?: () => void, kind: 'push' | 'pull' | 'fade' | 'none' = 'fade',
+  function replace(row: HTMLElement, next: HTMLElement, old: HTMLElement | undefined, fade: boolean) {
+    row.append(next)
+    if (!old || old === next) return () => {}
+    if (!fade) {
+      old.remove()
+      return () => {}
+    }
+    old.classList.add('sky-leaving')
+    old.inert = true
+    return () => old.remove()
+  }
+  function rows(cue: HTMLElement, actions: HTMLElement) {
+    const fade = motion() && !!current
+    const drops = [replace(cueRow, cue, current?.cue, fade), replace(actionRow, actions, current?.actions, fade)]
+    if (current) Object.assign(current, { cue, actions })
+    if (!fade) return
+    for (const [item, drop] of [[cue, drops[0]!], [actions, drops[1]!]] as const) {
+      const out = item.parentElement!.querySelector<HTMLElement>(':scope > .sky-leaving')
+      item.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: glide })
+      const run = out?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })
+      if (run) run.onfinish = run.oncancel = drop
+    }
+  }
+  function show(parts: Parts, dispose?: () => void, kind: 'push' | 'pull' | 'fade' | 'none' = 'fade',
     origin = '50% 40%', held = false) {
     skip?.()
     holding?.()
     generation++
     fx.clear()
     sound.cancel('finish')
+    keys.clear()
+    setEnter()
     const old = current
-    current = { element, dispose, origin }
-    const from = view.getBoundingClientRect().height
-    view.append(element)
-    if (!old) return () => {}
-    const drop = () => {
-      old.element.remove()
-      old.dispose?.()
-    }
-    if (kind === 'none' || !motion()) {
-      if (!held) {
-        drop()
-        return () => {}
+    current = { ...parts, dispose, origin }
+    stage.classList.toggle('sky-retract', !!parts.retract)
+    const fade = kind !== 'none' && motion() && !!old
+    // Cue and buttons swap at once; the picture may wait for its scene.
+    for (const [row, next, previous] of [[cueRow, parts.cue, old?.cue], [actionRow, parts.actions, old?.actions]] as const) {
+      const drop = replace(row, next, previous, fade)
+      if (fade) {
+        next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: glide })
+        const run = previous?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })
+        if (run) run.onfinish = run.oncancel = drop
       }
     }
-    const top = old.element.offsetTop
-    old.element.classList.add('sky-leaving')
-    old.element.style.top = `${top}px`
-    old.element.inert = true
-    view.append(old.element)
-    view.style.height = `${from}px`
+    view.append(parts.area)
+    if (!old) return () => {}
+    const drop = () => {
+      old.area.remove()
+      old.dispose?.()
+    }
+    if (!fade && !held) {
+      drop()
+      return () => {}
+    }
+    old.area.classList.add('sky-leaving')
+    old.area.inert = true
+    view.append(old.area)
     let started = false
     const reveal = () => {
       if (started) return
       started = true
       if (holding === release) holding = undefined
-      view.style.height = ''
-      if (kind === 'none' || !motion() || !element.isConnected) return drop()
-      const to = element.getBoundingClientRect().height
-      element.style.transformOrigin = origin
-      old.element.style.transformOrigin = origin
+      if (!fade || !parts.area.isConnected) return drop()
+      parts.area.style.transformOrigin = origin
+      old.area.style.transformOrigin = origin
       const out = kind === 'push' ? [{ opacity: 1, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.28)', offset: .5 }, { opacity: 0, transform: 'scale(1.74)' }]
         : kind === 'pull' ? [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.82)' }]
         : [{ opacity: 1 }, { opacity: 0 }]
-      const fade = old.element.animate(out, { duration: kind === 'fade' ? 260 : 440, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards' })
-      element.animate(kind === 'push' ? [{ transform: 'scale(.92)', opacity: .4 }, { transform: 'none', opacity: 1 }]
+      const run = old.area.animate(out, { duration: kind === 'fade' ? 260 : 440, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards' })
+      parts.area.animate(kind === 'push' ? [{ transform: 'scale(.92)', opacity: .4 }, { transform: 'none', opacity: 1 }]
         : kind === 'pull' ? [{ transform: 'scale(1.2)', opacity: 0 }, { transform: 'none', opacity: 1 }]
         : [{ opacity: 0 }, { opacity: 1 }], { duration: kind === 'fade' ? 260 : 520, easing: glide })
-      if (Math.abs(to - from) > 1) view.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 420, easing: glide })
       if (kind === 'push') flash(origin)
-      fade.onfinish = drop
-      fade.oncancel = drop
+      run.onfinish = drop
+      run.oncancel = drop
     }
     // A newer swap or leaving the stage ends a hold at once.
     const release = () => {
       started = true
       holding = undefined
-      view.style.height = ''
       drop()
     }
     holding = release
@@ -207,9 +331,9 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     live.textContent = ''
     requestAnimationFrame(() => { live.textContent = text })
   }
-  function into(stageTop = false) {
+  function into() {
     const box = stage.getBoundingClientRect()
-    if (box.top < 0 || stageTop) stage.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior })
+    if (box.top < 0 || box.bottom > innerHeight) stage.scrollIntoView({ block: 'nearest', behavior: 'instant' as ScrollBehavior })
   }
   // The shared trail between a chapter's four islands; a segment lights once its far stop is open.
   function path(reached: boolean[]) {
@@ -229,6 +353,12 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     return trail
   }
   const unlocked = (level: Level) => progress.best[level.id] !== undefined || level.id === progress.next
+  const row = (style: string, ...items: (Node | string)[]) => {
+    const item = node('div', '', style)
+    item.append(...items)
+    return item
+  }
+  const side = (style: string, ...items: (Node | string)[]) => row(`sky-side ${style}`, ...items)
 
   // ---- Map ----
   function map(chapter?: number, kind: 'pull' | 'fade' | 'none' = 'pull') {
@@ -239,7 +369,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     const element = node('div', '', 'sky-mapview')
     element.dataset.chapter = String(shown)
     const scene = node('div', '', 'sky-map')
-    if (finished) scene.classList.add('sky-complete')
+    if (finished) element.classList.add('sky-complete')
     const art = node('img', '', 'sky-art')
     art.src = chapterArt(shown)
     art.alt = `${settingOf(route[shown * 4]!).name}: four floating keycap islands joined by a trail`
@@ -268,41 +398,39 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       stop.onclick = tapped(() => lesson(level, 'push'))
       scene.append(stop)
     }
+    element.append(scene)
     const browse = (to: number) => () => map(to, 'fade')
-    if (shown > 0) scene.append(button('', browse(shown - 1), 'sky-chapter-nav sky-prev', 'back'))
-    if (shown < 5) scene.append(button('', browse(shown + 1), 'sky-chapter-nav sky-next', 'arrow'))
-    scene.querySelector('.sky-prev')?.setAttribute('aria-label', `Chapter ${shown}: ${chapters[shown - 1]}`)
-    scene.querySelector('.sky-next')?.setAttribute('aria-label', `Chapter ${shown + 2}: ${chapters[shown + 1]}`)
+    if (shown > 0) element.append(button('', browse(shown - 1), 'sky-chapter-nav sky-prev', 'back'))
+    if (shown < 5) element.append(button('', browse(shown + 1), 'sky-chapter-nav sky-next', 'arrow'))
+    element.querySelector('.sky-prev')?.setAttribute('aria-label', `Chapter ${shown}: ${chapters[shown - 1]}`)
+    element.querySelector('.sky-next')?.setAttribute('aria-label', `Chapter ${shown + 2}: ${chapters[shown + 1]}`)
     if (finished) {
       const banner = node('p', '', 'sky-banner')
       banner.innerHTML = `${icon('spark')}<span>All six chapters lit. Replay any game.</span>`
-      scene.append(banner)
+      element.append(banner)
     }
-    element.append(scene)
 
-    const dock = node('div', '', 'sky-dock')
     const focus = next ?? route[route.length - 1]!
-    const text = node('div', '', 'sky-dock-text')
     const goal = goalFor(progress.skills, focus)
-    text.append(node('strong', finished ? 'Journey complete' : focus.name),
-      node('span', finished ? `24 of 24 games · ${skillCount(progress)} of 12 Skill Keys` :
-        goal ? `${goal.name} · ${goal.goal}` : focus.tip))
-    dock.append(text)
-    if (next) {
-      const free = button('Free practice', () => play(next, true), 'sky-act')
-      const go = button(Object.keys(progress.best).length ? 'Continue' : 'Start', tapped(() => lesson(next, 'push')), 'sky-act sky-primary', 'play')
-      dock.append(free, go)
-    } else dock.append(button('Replay Beam Clash', tapped(() => lesson(focus, 'push')), 'sky-act sky-primary', 'retry'))
-    element.append(dock)
-    const links = node('div', '', 'sky-links')
-    links.append(button('Keyboard check', checkKeyboard, 'sky-link'))
-    element.append(links)
+    const lead = node('strong', '', 'sky-up')
+    lead.innerHTML = icon(finished ? 'spark' : 'play')
+    lead.append(finished ? 'Journey complete' : `Up next · ${focus.name}`)
+    const cue = row('sky-cue-map', lead, node('span', finished ? `24 of 24 games · ${skillCount(progress)} of 12 Skill Keys` :
+      goal ? `${goal.name} · ${goal.goal}` : focus.tip, 'sky-muted'))
+    const privacy = node('a', 'Privacy', 'sky-link')
+    privacy.href = '/privacy'
+    const links = side('sky-left', button('Keyboard check', checkKeyboard, 'sky-link'), privacy)
+    const go = next
+      ? primary(Object.keys(progress.best).length ? 'Continue' : 'Start', tapped(() => lesson(next, 'push')), 'play', Object.keys(progress.best).length ? 'continue' : 'start')
+      : primary('Replay Beam Clash', tapped(() => lesson(focus, 'push')), 'retry', 'replay')
+    const actions = row('sky-actions-map', links, side('sky-right', ...(next ? [button('Free practice', () => play(next, true), 'sky-act', 'coach')] : []), go.item))
 
     const from = current?.origin ?? '50% 50%'
-    show(element, undefined, kind, from)
+    show({ area: element, cue, actions }, undefined, kind, from)
+    setEnter(go.enter)
     if (kind === 'pull' && motion()) {
       animate(scene.querySelector('[data-up] .sky-mark'), [{ transform: 'translate(-50%, 0) scale(.7)' }, { transform: 'translate(-50%, 0) scale(1)' }], 290, 310, spring)
-      animate(dock, [{ transform: 'translateY(98%)' }, { transform: 'none' }], 332, 136)
+      animate(go.item, [{ transform: 'scale(.9)' }, { transform: 'none' }], 332, 136, spring)
       for (const path of trail.querySelectorAll('.sky-lit')) animate(path, [{ strokeDashoffset: '400' }, { strokeDashoffset: '0' }], 526, 130)
     }
     if (finished && kind !== 'none') finale(scene)
@@ -323,40 +451,40 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     heading(`Game ${index + 1} · ${chapters[chapterOf(level)]}`, level.name)
     const [x, bottom] = islandOf(level)
     const origin = `${x * 100}% ${(bottom - .25) * 100}%`
-    const element = node('div', '', 'sky-board')
-    const coach = node('div', '', 'sky-coach')
     const goal = goalFor(progress.skills, level)
-    const cue = node('p', '', 'sky-goal')
-    cue.innerHTML = icon(goal ? 'key' : 'coach')
-    cue.append(goal ? `${goal.name} · ${goal.goal}` : level.tip)
-    coach.append(cue, node('span', level.settings, 'sky-settings'))
+    const chip = node('p', '', 'sky-goal')
+    chip.innerHTML = icon(goal ? 'key' : 'coach')
+    chip.append(goal ? `${goal.name} · ${goal.goal}` : level.tip)
+    const cue = row('sky-cue-lesson', chip, node('span', level.settings, 'sky-muted'))
     const host = node('div', '', 'sky-deck')
     const bridge = route[index - 1]?.after ?? []
     // The previous game's follow-up lesson opens this stop, so it never covers that game's landing.
     const warm = unique(groups ?? [...bridge, ...level.guide])
-    const dock = node('div', '', 'sky-dock sky-lesson-dock')
     const game = games[level.id]
-    const go = button('Play now', () => game && play(level), 'sky-act sky-primary', 'play')
-    go.disabled = !game
+    const go = primary('Play now', () => game && play(level), 'play', 'play')
+    go.item.disabled = !game
     const backdrop = () => {
       const art = node('div', '', 'sky-backdrop')
       art.append(scenery(level))
       return art
     }
-    const run = (list: string[]) => practice(host, list, exact(level), false, {
-      backdrop: backdrop(),
-      onDone: () => animate(go, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], 420, 0, spring),
-    })
-    const examples = node('div', '', 'sky-chips')
-    examples.append(node('span', 'Show me', 'sky-chip-label'))
+    let deck: ReturnType<typeof practice> | undefined
+    const run = (list: string[]) => {
+      deck?.release()
+      deck = practice(host, list, exact(level), false, {
+        backdrop: backdrop(), keys,
+        onDone: () => animate(go.item, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], 420, 0, spring),
+      })
+    }
+    const examples = side('sky-left sky-chips', node('span', 'Show me', 'sky-chip-label'))
     for (const group of unique([...bridge, ...level.guide])) {
       examples.append(button(group.replaceAll(' ', '␣'), () => run([group]), 'sky-chip'))
     }
-    dock.append(examples, button('Restart warm-up', () => run(warm), 'sky-act', 'retry'),
-      button('Free practice', () => game && play(level, true), 'sky-act'), go)
-    element.append(coach, host, dock)
-    show(element, undefined, kind, origin)
+    const actions = row('sky-actions-lesson', examples, side('sky-right', button('Restart warm-up', () => run(warm), 'sky-act', 'retry'),
+      button('Free practice', () => game && play(level, true), 'sky-act', 'coach'), go.item))
+    show({ area: host, cue, actions }, undefined, kind, origin)
     run(warm)
+    setEnter(go.enter)
     into()
   }
 
@@ -366,60 +494,86 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     if (!game) return
     const index = route.indexOf(level)
     heading(`Game ${index + 1} · ${free ? 'Free practice · no unlocks' : chapters[chapterOf(level)]}`, level.name)
-    const element = node('div', '', 'sky-board sky-playing')
-    const coach = node('div', '', 'sky-coach')
     const hint = node('p', '', 'sky-hint')
     hint.setAttribute('role', 'status')
     const goal = free ? undefined : goalFor(progress.skills, level)
     const goalText = goal ? `${goal.name} · ${goal.goal}` : level.id === 'rhythm-duel' ? 'Listen first, then echo the keys on your turn.' : ''
     hint.textContent = free ? 'Free practice runs this game with its own options. It cannot unlock games.' : goalText
+    const pill = node('span', '', 'sky-pill')
+    pill.hidden = true
     let difficult = ''
-    const dialog = document.createElement('dialog')
-    dialog.className = 'sky-dialog'
-    const drill = node('div')
-    dialog.append(button('Return to game', () => dialog.close(), 'sky-act sky-primary', 'back'), drill)
-    const tryKey = button('Practice', () => {
-      dialog.showModal()
-      practice(drill, [difficult], exact(level), true)
-    }, 'sky-act sky-drill', 'coach')
+    const tryKey = button('Practice', () => drill(), 'sky-act sky-drill', 'coach')
     tryKey.hidden = true
-    coach.append(hint, tryKey)
-    if (free) coach.append(button('Back to warm-up', () => lesson(level), 'sky-act'))
-    const scene = node('div', '', 'sky-scene')
-    const loading = node('p', `Loading ${level.name}…`, 'sky-loading')
-    element.append(coach, scene, dialog)
+    const cue = row('sky-cue-play', hint, tryKey, pill)
+    const howTo = node('span', '', 'sky-howto')
+    const actions = row('sky-actions-play', side('sky-left', howTo), ...(free ? [side('sky-right', button('Back to warm-up', () => lesson(level), 'sky-act', 'back'))] : []))
+    const element = node('div', '', 'sky-scene')
+    const loading = node('div', '', 'sky-loading')
+    loading.append(node('p', `Loading ${level.name}…`))
     const token = generation + 1
     let target = '', started = false
     let frameCleanup: (() => void) | undefined
-    const frame = () => scene.querySelector('iframe')
-    dialog.onclose = () => frame()?.contentDocument?.querySelector<HTMLElement>('.screen')?.focus({ preventScroll: true })
+    const frame = () => element.querySelector('iframe')
+    const focusGame = () => frame()?.contentDocument?.querySelector<HTMLElement>('.screen')?.focus({ preventScroll: true })
+    // The two-miss drill runs over the picture on the same keyboard, then hands the keys back to the game.
+    let practising: (() => void) | undefined
+    function drill() {
+      practising?.()
+      const cover = node('div', '', 'sky-drillview')
+      const host = node('div', '', 'sky-deck')
+      const back = button('Return to game', () => practising?.(), 'sky-act sky-return', 'back')
+      cover.append(host, back)
+      element.append(cover)
+      const deck = practice(host, [difficult], exact(level), true, { keys })
+      practising = () => {
+        practising = undefined
+        deck.release()
+        cover.remove()
+        focusGame()
+      }
+    }
     const fail = () => {
       if (generation !== token) return
       reveal()
       frame()?.remove()
-      loading.replaceChildren(`Could not load ${level.name}.`)
-      loading.append(button('Try again', () => play(level, free), 'sky-act sky-primary', 'retry'), button('Map', () => map(), 'sky-act', 'map'))
+      loading.replaceChildren(node('p', `Could not load ${level.name}.`))
+      const retry = primary('Try again', () => play(level, free), 'retry', 'retry')
+      loading.append(row('sky-loading-actions', retry.item, button('Map', () => map(), 'sky-act', 'map')))
       loading.classList.add('sky-failed')
+      setEnter(retry.enter)
     }
     const slow = setTimeout(() => {
-      if (generation === token && !scene.classList.contains('sky-ready')) loading.append(button('Back to map', () => map(), 'sky-act', 'map'))
+      if (generation === token && !element.classList.contains('sky-ready')) loading.append(button('Back to map', () => map(), 'sky-act', 'map'))
     }, 12000)
     // Keep the warm-up's last picture until the game has drawn, with a way back on a slow or failed load.
-    const reveal = show(element, () => {
+    const reveal = show({ area: element, cue, actions }, () => {
       clearTimeout(slow)
       clearTimeout(patience)
+      practising?.()
       frameCleanup?.()
     }, 'fade', undefined, true)
     const patience = setTimeout(() => { if (generation === token) reveal() }, 2500)
-    frameCleanup = game(scene, {
+    let landingEnter = false
+    frameCleanup = game(element, {
       onReady() {
         if (generation !== token) return
-        scene.classList.add('sky-ready')
+        element.classList.add('sky-ready')
         loading.remove()
         reveal()
         animate(frame(), [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], 300)
       },
       onError: fail,
+      onStatus(text) {
+        if (generation !== token) return
+        pill.textContent = text
+        pill.title = text
+        pill.hidden = !text
+      },
+      onHowTo(text) {
+        if (generation !== token) return
+        howTo.textContent = text
+      },
+      onEnter() { landingEnter = true },
       onPosition(key, keepDrill = false) {
         if (generation !== token) return
         target = key
@@ -446,7 +600,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
         tryKey.hidden = true
         hint.textContent = ''
         // The scene's own flourish plays over its landing, before the stage takes over.
-        const finale = finales[level.id], box = stage.getBoundingClientRect(), outer = scene.getBoundingClientRect()
+        const finale = finales[level.id], box = stage.getBoundingClientRect(), outer = element.getBoundingClientRect()
         const inner = frame()?.contentDocument?.querySelector('.screen')?.getBoundingClientRect()
         const top = outer.top + (inner?.top ?? 0), height = inner?.height ?? outer.height
         fx.impact(finale.impact, { x: (outer.left + (inner?.left ?? 0) - box.left) / box.width, y: (top - box.top) / box.height,
@@ -457,44 +611,41 @@ export async function mountJourney(root: HTMLElement, games: Games) {
           if (generation !== pending) {
             // The player left during the landing: keep the saved finish, skip only the celebration.
             wallet()
-            const shown = current?.element.dataset.chapter
+            const shown = current?.area.dataset.chapter
             if (shown !== undefined) map(Number(shown), 'none')
             return
           }
-          celebrate(level, result, outcome, before, difficult, element, scene, frame())
+          celebrate(level, result, outcome, before, difficult, element, frame(), landingEnter)
         })
       },
-    }, free)
+    }, free, keys)
     // The game replaces the scene's children with its frame, so the loading line goes on top after.
-    if (!scene.classList.contains('sky-ready')) scene.append(loading)
+    if (!element.classList.contains('sky-ready')) element.append(loading)
     into()
   }
 
   // ---- Last key ----
   function celebrate(level: Level, result: Finish, outcome: Outcome, before: Progress, difficult: string,
-    element: HTMLElement, scene: HTMLElement, frame: HTMLIFrameElement | null) {
+    scene: HTMLElement, frame: HTMLIFrameElement | null, hurried: boolean) {
     const index = route.indexOf(level)
     const next = levelOf(progress.next)
     const opened = before.best[level.id] === undefined
     const total = level.positions
     const previous = before.best[level.id]
     const setting = settingOf(level)
-    element.classList.add('sky-won-board')
     heading(`Game ${index + 1} · Complete`, level.name)
     wallet(skillCount(before))
 
-    // Keep the scene; retract everything under it inside the game frame.
-    const screen = frame?.contentDocument?.querySelector<HTMLElement>('.screen')
-    const doc = frame?.contentDocument
-    const sceneTop = screen ? screen.getBoundingClientRect().top + (frame!.contentWindow!.scrollY ?? 0) : 0
-    const sceneHeight = screen?.getBoundingClientRect().height ?? 0
-    doc?.body.classList.add('landed')
+    // Keep the scene; its prompt strip steps away and the keyboard retracts to give the medal room.
+    frame?.contentDocument?.body.classList.add('landed')
     // Taps and keys now skip the celebration instead of reaching the finished game.
     if (frame) {
       frame.inert = true
       frame.style.pointerEvents = 'none'
     }
-    element.querySelector('.sky-coach')?.remove()
+    keys.clear()
+    stage.classList.add('sky-retract')
+    if (current) current.retract = true
 
     const won = node('div', '', 'sky-won')
     const shade = node('div', '', 'sky-shade')
@@ -551,31 +702,16 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     }
     reward.append(...ribbons)
 
-    const dock = node('div', '', 'sky-dock sky-won-dock')
     const advance = next
-      ? button(`Next · ${next.name}`, () => travel(next), 'sky-act sky-primary', 'arrow', true)
-      : button('See the finished map', () => map(), 'sky-act sky-primary', 'arrow', true)
-    dock.append(button('Map', () => map(), 'sky-act', 'map'), button('Replay', () => play(level), 'sky-act', 'retry'),
-      button('Practice', () => lesson(level), 'sky-act', 'coach'), advance)
+      ? primary(`Next · ${next.name}`, () => travel(next), 'arrow', 'next', true)
+      : primary('See the finished map', () => map(), 'arrow', 'map', true)
+    const actions = row('sky-actions-won', button('Map', () => map(), 'sky-act', 'map'), button('Replay', () => play(level), 'sky-act', 'retry'),
+      button('Practice', () => lesson(level), 'sky-act', 'coach'), advance.item)
+    const opener = node('strong', `${level.name} complete.`, 'sky-up')
+    const cue = row('sky-cue-won', opener, node('span', opened && next ? `${next.name} is open.` : next ? `Next: ${next.name}` : 'All six chapters are finished.', 'sky-muted'),
+      node('span', `Best ${best} / ${total}`, 'sky-pill'))
     scene.append(won)
-    element.append(dock)
-
-    const size = () => {
-      const needed = content.getBoundingClientRect().height + 28
-      scene.style.setProperty('--crop', `${Math.max(sceneHeight, needed)}px`)
-      scene.style.setProperty('--lift', `${-sceneTop}px`)
-    }
-    size()
-    addEventListener('resize', size)
-    const dispose = current?.dispose
-    if (current) current.dispose = () => {
-      removeEventListener('resize', size)
-      dispose?.()
-    }
-    scene.classList.add('sky-cropped')
-    const full = frame?.getBoundingClientRect().height ?? 0
-    animate(scene, [{ height: `${full}px` }, { height: 'var(--crop)' }], 360, 0, glide)
-    animate(frame, [{ transform: 'none' }, { transform: `translateY(${-sceneTop}px)` }], 360, 0, glide)
+    rows(cue, actions)
 
     value.textContent = `0 / ${total}`
     const t = motion() ? 300 : 0
@@ -600,8 +736,8 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       animate(score, [{ opacity: 0, translate: '0 42%' }, { opacity: 1, translate: '0 0' }], 260, t + 422)
       animate(value, [{ scale: '1' }, { scale: '1.27' }, { scale: '1' }], 265, t + 925)
       ribbons.forEach((ribbon, i) => animate(ribbon, [{ opacity: .01, translate: '0 30%', scale: '.7' }, { opacity: 1, translate: '0 0', scale: '1' }], 275, t + 750 + i * 145, spring))
-      animate(dock, [{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], 260, 165)
-      animate(advance, [{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], 310, t + 1060)
+      animate(actions, [{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], 260, 165)
+      animate(advance.item, [{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], 310, t + 1060)
       // Burst from the emblem, then two fans timed to the title landing.
       const box = stage.getBoundingClientRect(), mark = badge.getBoundingClientRect()
       const bx = (mark.left + mark.width / 2 - box.left) / box.width, by = (mark.top + mark.height / 2 - box.top) / box.height
@@ -630,24 +766,23 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       } else wallet()
     } else wallet()
 
-    // Any key or tap finishes the choreography at once; buttons work throughout.
+    // Any key or tap finishes the choreography at once; buttons work throughout. Enter's first press
+    // during the reveal only finishes it, through the stage's Enter action below.
+    let revealing = true
     const hurry = (event: Event) => {
       if (event instanceof KeyboardEvent && ['Tab', 'Shift'].includes(event.key)) return
       finishNow()
-      // A tap on the picture would leave focus nowhere; keep it on Next for the keyboard.
-      if (!(event instanceof KeyboardEvent)) setTimeout(() => {
-        if (document.activeElement === document.body && advance.isConnected) advance.focus({ preventScroll: true })
-      })
     }
     function finishNow() {
+      revealing = false
       for (const animation of [...stage.getAnimations({ subtree: true }), ...veil.getAnimations({ subtree: true })]) animation.finish()
       stop.forEach(halt => halt())
       fx.clear()
       sound.cancel('finish')
-      size()
       cleanupHurry()
     }
     function cleanupHurry() {
+      revealing = false
       stage.removeEventListener('pointerdown', hurry, true)
       window.removeEventListener('keydown', hurry, true)
       if (skip === finishNow) skip = undefined
@@ -656,25 +791,30 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     window.addEventListener('keydown', hurry, true)
     skip = finishNow
     setTimeout(cleanupHurry, t + 2200)
+    setEnter({ word: advance.enter.word, run: () => revealing ? finishNow() : advance.enter.run() })
     const nextText = next ? ` Next: ${next.name}.` : ' All six chapters are finished.'
     announce(`${level.name} complete. ${result.firstTries} of ${total} first tries. Best ${best}. ${spoken}${opened && next ? ` ${next.name} is open.` : ''}${nextText}`)
-    advance.focus({ preventScroll: true })
+    victory.focus({ preventScroll: true })
+    if (hurried) finishNow()
     into()
   }
 
   // ---- Next stop ----
   // Pull back to the trail, light the new segment, then dive through the next key into its warm-up.
+  // The flight plays in the picture area; the band, cue and buttons stay where they are.
   function travel(level: Level) {
     // Ignore a second Next press: the outgoing view takes no input once the move starts.
-    if (current) current.element.inert = true
+    if (current) current.actions.inert = true
     sound.play(controls.travel)
     if (!motion()) return lesson(level, 'none')
     skip?.()
+    fx.clear()
+    setEnter()
     const chapter = chapterOf(level)
     const [x, bottom] = islandOf(level)
     const origin = `${x * 100}% ${(bottom - .25) * 100}%`
     const passage = node('div', '', 'sky-passage')
-    const picture = node('div', '', 'sky-passage-map')
+    const picture = node('div', '', 'sky-map sky-passage-map')
     const art = node('img', '', 'sky-art')
     art.src = chapterArt(chapter)
     art.alt = ''
@@ -710,7 +850,13 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       passage.append(card)
       animate(card, [{ opacity: 0, scale: '.6' }, { opacity: 1, scale: '1.05', offset: .4 }, { opacity: 1, scale: '1', offset: .8 }, { opacity: 0 }], 900, 80, spring)
     }
-    veil.append(passage)
+    stage.classList.remove('sky-retract')
+    if (current) current.retract = false
+    view.append(passage)
+    const lead = node('strong', '', 'sky-up')
+    lead.innerHTML = icon('play')
+    lead.append(`Next stop · ${level.name}`)
+    rows(row('sky-cue-travel', lead), current?.actions ?? node('div'))
     picture.style.transformOrigin = origin
     passage.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 1000, fill: 'forwards' })
     const move = picture.animate([
@@ -719,17 +865,19 @@ export async function mountJourney(root: HTMLElement, games: Games) {
       { transform: 'scale(1)', offset: .6 },
       { transform: 'scale(1.9)' }], { duration: 1000, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' })
     animate(spot, [{ scale: '0', opacity: 0 }, { scale: '0', opacity: 0, offset: .3 }, { scale: '1.4', opacity: 1, offset: .62 }, { scale: '6', opacity: 0 }], 1000, 0, 'ease-out')
-    // The warm-up mounts under the dive; any key or tap lands there at once.
+    // The warm-up mounts under the dive; Enter, any other key or a tap lands there at once.
     let entered = false
-    const enter = () => {
+    const enterLesson = () => {
       if (entered) return
       entered = true
       lesson(level, 'none')
+      // The warm-up's own swap is instant, so keep the flight on top until it ends.
+      view.append(passage)
     }
-    const timer = setTimeout(enter, 560)
+    const timer = setTimeout(enterLesson, 560)
     const done = () => {
       clearTimeout(timer)
-      enter()
+      enterLesson()
       passage.remove()
       window.removeEventListener('keydown', interrupt, true)
       stage.removeEventListener('pointerdown', interrupt, true)
@@ -737,6 +885,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     const interrupt = () => move.finish()
     window.addEventListener('keydown', interrupt, true)
     stage.addEventListener('pointerdown', interrupt, true)
+    setEnter({ word: 'skip', run: () => move.finish() })
     move.onfinish = done
     move.oncancel = done
   }
@@ -746,13 +895,13 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     skip?.()
     if (stage.querySelector('.sky-book')) return
     let leaving = false
-    const keys = skillCount(progress)
+    const count = skillCount(progress)
     // A native modal dialog keeps focus inside and the stage underneath out of reach.
     const book = document.createElement('dialog')
     book.className = 'sky-book'
     book.setAttribute('aria-labelledby', 'sky-book-title')
     const head = node('div', '', 'sky-book-head')
-    const name = node('h2', `Your Skill Keys · ${keys} / 12`)
+    const name = node('h2', `Your Skill Keys · ${count} / 12`)
     name.id = 'sky-book-title'
     name.tabIndex = -1
     const close = button('Close', () => shut(), 'sky-act', 'close')
@@ -820,14 +969,14 @@ export async function mountJourney(root: HTMLElement, games: Games) {
 
   async function checkKeyboard() {
     heading('Strong Type', 'Keyboard check')
-    const element = node('div', '', 'sky-board')
     const host = node('div', '', 'sky-deck')
-    element.append(host)
-    const reveal = show(element, undefined, 'fade', undefined, true)
+    const howTo = 'Follow the coloured fingertip. Type on your keyboard or click the keys below.'
+    const reveal = show({ area: host, cue: row('sky-cue-check', node('strong', 'Type strong type, one key at a time.', 'sky-up')),
+      actions: row('sky-actions-play', side('sky-left', node('span', howTo, 'sky-howto'))) }, undefined, 'fade', undefined, true)
     const token = generation
     const { mount } = await import('../shell')
     if (generation !== token) return
-    mount(host)
+    mount(host, keys)
     reveal()
   }
 
@@ -838,7 +987,10 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     current?.dispose?.()
     fx.clear()
     sound.cancel(undefined, true)
+    removeEventListener('resize', layout)
+    removeEventListener('keydown', onEnter, true)
+    removeEventListener('keyup', onKeyup, true)
+    document.documentElement.classList.remove('sky-page')
     stage.remove()
-    warning.remove()
   }
 }

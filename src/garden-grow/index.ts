@@ -79,7 +79,7 @@ export function mount(root: HTMLElement, hooks: Hooks = {}) {
       (errors >= 2 && !drill ? ' You can practice this seed later.' : '')
     const cue = repeat || (cursor === 0 && ['sun', 'pea', 'mint'].includes(current)) || key === ' '
     if (!reduced.matches && ((!errors && cue) || errors === 2)) {
-      demonstration = root.querySelector('.lit .cap')!.animate([
+      demonstration = deck.litCap()?.animate([
         { transform: 'translateY(0)' }, { transform: 'translateY(5px)' }, { transform: 'translateY(0)' },
       ], errors ? 1400 : 650)
     }

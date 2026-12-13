@@ -1,4 +1,4 @@
-import { mountDeck } from '../deck'
+import { mountDeck, inRound } from '../deck'
 import { baseKey, needsShift } from '../keyboard'
 import { canvas, drawRoom, halls, paint } from './art'
 import './game.css'
@@ -137,7 +137,7 @@ function redraw() {
   main.querySelector('.name')!.textContent = `Dungeon Rooms · ${room + 1}/${route.length}`
   restart.textContent = won ? 'Play again' : 'Restart'
   const label = won
-    ? 'Vault open. ' + points + ' points. Press Enter to replay.'
+    ? 'Vault open. ' + points + (inRound() ? ' points.' : ' points. Press Enter to replay.')
     : opening
       ? 'Door open.'
       : `${name}. ${phrase()} Next: ${k === ' ' ? 'space' : needsShift(k) ? 'Shift plus ' + baseKey(k) : k}.`

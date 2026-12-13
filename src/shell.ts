@@ -1,8 +1,9 @@
 import { mountDeck } from './deck'
 import { sound } from './sound'
 import { controls } from './sound/cues'
+import type { Keys } from './keyboard'
 
-export function mount(main: HTMLElement) {
+export function mount(main: HTMLElement, keys?: Keys) {
   const title = document.createElement('h1')
   title.className = 'wordmark'
   title.textContent = 'Strong Type'
@@ -12,6 +13,7 @@ export function mount(main: HTMLElement) {
     name: 'Keyboard check',
     howTo: 'Follow the coloured fingertip. Type on your keyboard or click the keys above.',
     content: title,
+    keys,
     onKey(character) {
       const correct = character === text[cursor]
       deck.feedback(character, correct)

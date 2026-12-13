@@ -1,5 +1,5 @@
 import { CourseRun } from './run'
-import { mountDeck } from '../deck'
+import { mountDeck, inRound } from '../deck'
 import { courseRenderer } from './course'
 import { music } from './music'
 import './controls.css'
@@ -62,7 +62,7 @@ export function mount(main: HTMLElement) {
       endedAt = time
       host.classList.add('cleared')
       q('#again span').textContent = 'Replay'
-      screen.setAttribute('aria-description', 'Course clear. Click the course or press Enter to replay.')
+      screen.setAttribute('aria-description', inRound() ? 'Course clear.' : 'Course clear. Click the course or press Enter to replay.')
     }
     draw({
       route,

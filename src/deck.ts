@@ -1,12 +1,21 @@
 import { baseKey, keyboard, needsShift } from './keyboard'
 import { sceneSound, sound, soundControl } from './sound'
 import type { SceneCue } from './sound/cues'
+import type { Keys } from './keyboard'
 import './deck.css'
 
 type Observer = { target(key: string, reset: boolean): void; attempt(correct: boolean): void }
 let observer: Observer | undefined
 export function observeDeck(value: Observer) {
   observer = value
+}
+// A scored journey round: the journey owns what follows its last key, so games leave out their own
+// Enter-to-replay and its wording.
+export const inRound = () => document.body.classList.contains('course')
+// A journey round draws on the stage's keyboard instead of its own.
+let shared: Keys | undefined
+export function useKeys(value: Keys) {
+  shared = value
 }
 
 type Scene = {
@@ -20,11 +29,13 @@ type Scene = {
   onFocus?: (active: boolean) => void
   // The scene's action cue plays on accepted keys; call payoff() when a key completes something.
   sound?: SceneCue | (() => SceneCue)
+  keys?: Keys
 }
 
 export function mountDeck(main: HTMLElement, scene: Scene) {
+  const stage = scene.keys ?? shared
   main.innerHTML = `
-    <section class="deck" aria-label="Typing keyboard">
+    <section class="deck${stage ? ' staged' : ''}" aria-label="Typing keyboard">
       <div class="screen" tabindex="0" role="application">
         <span class="focus-hint"></span>
       </div>
@@ -34,7 +45,7 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
         <div class="prompt"><i></i><b></b><span></span></div>
         <span class="stats"></span>
       </div>
-      <svg class="keyboard" viewBox="0 0 750 312" role="img" aria-label="US keyboard with guide hands"></svg>
+      ${stage ? '' : '<svg class="keyboard" viewBox="0 0 750 312" role="img" aria-label="US keyboard with guide hands"></svg>'}
     </section>
     <p class="how-to"></p>`
   const deck = main.querySelector<HTMLElement>('.deck')!
@@ -44,7 +55,6 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
   const prompt = deck.querySelector<HTMLElement>('.prompt')!
   const current = prompt.querySelector('b')!
   const guidance = deck.querySelector('.guidance')!
-  const svg = deck.querySelector('svg')!
   let armed = false
   function setShift(active: boolean) {
     if (armed === active) return
@@ -52,14 +62,18 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
     keys.setShift(active)
     scene.exact?.onShift(active)
   }
-  const keys = keyboard(svg, character => {
+  const press = (character: string) => {
     screen.focus({ preventScroll: true })
     setShift(false)
     scene.onKey(character)
-  }, scene.exact ? () => {
+  }
+  const toggle = () => {
     screen.focus({ preventScroll: true })
     setShift(!armed)
-  } : undefined)
+  }
+  const svg = deck.querySelector('svg')
+  const keys = stage ? stage.attach({ exact: !!scene.exact, press, toggleShift: toggle }) : keyboard(svg!, press, scene.exact ? toggle : undefined)
+  stage?.tint(scene.tint ?? '#1d1b3f')
   deck.style.backgroundColor = scene.tint ?? '#1d1b3f'
   screen.setAttribute('aria-label', scene.name)
   deck.querySelector('.name')!.textContent = [scene.name, scene.reference].filter(Boolean).join(' · ')
@@ -109,9 +123,12 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
       { duration: 260, easing: 'ease-out' }))
   }
   // Keep the screen focused through pointer input so a key click never pauses the scene.
-  svg.onmousedown = event => event.preventDefault()
+  if (svg) svg.onmousedown = event => event.preventDefault()
   return {
     clearShift: () => setShift(false),
+    release: () => { if ('release' in keys) keys.release() },
+    // The lit key's cap, on the deck's own keyboard or the stage's, for games that demonstrate a press.
+    litCap: () => 'cap' in keys ? keys.cap() : svg!.querySelector('.lit .cap'),
     show(text: string, cursor: number, streak: number, hits: number, attempts: number, preview = false) {
       const next = text[cursor] ?? ''
       // A restart can have the same opener. Redrawing a miss or replaying a call is not a restart.

@@ -1,31 +1,41 @@
-main:has(> .sky) { max-width: 900px; padding-top: clamp(8px, 3vh, 28px); }
-main:has(> .sky) + footer { margin-top: 18px; }
+/* The journey fills the window: one stage box, the window height less its margins, with fixed rows. The
+   sizes come from stageSize() in index.ts as custom properties; nothing outside the stage takes room. */
+html.sky-page, html.sky-page body { min-height: 100%; }
+html.sky-page body { overflow-x: hidden; }
+main:has(> .sky) { max-width: none; padding: 0; }
+main:has(> .sky) ~ footer { display: none; }
 .sky {
   --ink: #211d49; --mint: #b3f4d8; --gold: #ffe27c;
   container-type: inline-size;
   position: relative;
   isolation: isolate;
+  box-sizing: border-box;
+  display: flex; flex-direction: column;
+  width: calc(var(--W) + 64px); height: var(--H);
+  margin: var(--m) auto;
   /* clip, not hidden: focusing a control in an outgoing view must never scroll the stage under the band. */
   overflow: clip;
-  border-radius: clamp(14px, 2.6cqw, 24px);
+  border-radius: 24px;
   background: linear-gradient(170deg, #31296b, #211d49 60%);
   box-shadow: 0 6px 0 #171237, 0 18px 40px #1d1b3f40;
   color: #fff9e7;
   text-align: center;
 }
+.sky.sky-short { border-radius: 0; box-shadow: none; }
 .sky [hidden] { display: none !important; }
 .sky .sky-ico { width: 1.15em; height: 1.15em; flex: none; }
 .sky button { font: inherit; color: inherit; cursor: pointer; }
 .sky button:focus-visible, .sky a:focus-visible { outline: 3px solid #ffcd49; outline-offset: 3px; }
 
 .sky-band {
+  flex: none;
   display: grid;
   /* Side columns never squeeze their controls onto a second row; the title takes what is left. */
   grid-template-columns: minmax(max-content, 1fr) minmax(0, 2fr) minmax(max-content, 1fr);
   align-items: center;
   gap: 8px;
-  min-height: 56px;
-  padding: clamp(6px, 1.2cqw, 12px) clamp(10px, 2.2cqw, 20px);
+  height: var(--band);
+  padding: 0 16px;
 }
 .sky-start { justify-self: start; display: flex; align-items: center; }
 .sky-brand {
@@ -43,7 +53,7 @@ main:has(> .sky) + footer { margin-top: 18px; }
 .sky-title small {
   display: block; font-size: clamp(10px, 1.6cqw, 13px); color: var(--gold); text-transform: uppercase; letter-spacing: .14em; font-weight: 650;
 }
-.sky-title span { display: block; text-wrap: balance; font-size: clamp(16px, 3.3cqw, 28px); font-weight: 700; letter-spacing: -.02em; text-shadow: 0 .1em #7c58c1, 0 .18em #30215f; }
+.sky-title span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(16px, 3cqw, 26px); font-weight: 700; letter-spacing: -.02em; text-shadow: 0 .1em #7c58c1, 0 .18em #30215f; }
 .sky-wallet { justify-self: end; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
 .sky-tally {
   display: inline-flex; align-items: center; gap: .35em; border: 0; border-radius: 99px;
@@ -55,8 +65,55 @@ main:has(> .sky) + footer { margin-top: 18px; }
 .sky-keys .sky-ico { color: #ffdb55; }
 button.sky-tally:hover { filter: brightness(1.15); }
 
-.sky-view { position: relative; overflow: clip; }
-.sky-leaving { position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+button.sky-tally.sky-warning, .sky-warning { color: #ffe0b8; background: #8c3900b8; white-space: nowrap; }
+.sky-warning .sky-ico { color: #ffd08a; }
+
+/* Rows: cue, then the deck (picture area over the keyboard), then buttons. Only their contents change. */
+.sky-board {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  margin: 0 12px 12px; padding: 8px 10px 10px;
+  border-radius: 18px;
+  background: #efeffb; color: #39385c; text-align: left;
+}
+.sky-row { position: relative; }
+.sky-row > * { min-width: 0; }
+.sky-leaving { position: absolute !important; inset: 0; z-index: 2; pointer-events: none; }
+.sky-cue { flex: none; height: var(--cue); }
+.sky-cue > div { height: 100%; display: flex; align-items: center; gap: 10px; padding: 0 4px; white-space: nowrap; overflow: hidden; font-size: 15px; font-weight: 600; }
+.sky-muted { color: #595572; font-weight: 500; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.sky-up { display: inline-flex; align-items: center; gap: .4em; color: #43245f; font-weight: 650; flex: none; }
+.sky-pill { margin-left: auto; flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; padding: .25em .85em; border-radius: 99px; background: #fff; color: #39385c; box-shadow: 0 2px #d8d6ef; font-size: 14px; }
+.sky-deckrow {
+  --tint: #1d1b3f;
+  flex: none; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 10px 4px; border-radius: 20px;
+  background: var(--tint); transition: background-color .3s;
+  box-shadow: inset 0 2px #ffffff26, inset 0 -6px #0000004d, 0 12px 30px #1d1b3f24;
+}
+.sky-view {
+  width: var(--W); height: calc(var(--sceneH) + var(--lane));
+  overflow: clip; border-radius: 12px;
+  transition: height .36s cubic-bezier(.18,.82,.22,1);
+}
+.sky-view > * { position: absolute; inset: 0; }
+.sky-kb { width: var(--kbW); height: var(--kbH); overflow: clip; transition: height .36s cubic-bezier(.18,.82,.22,1), opacity .2s; }
+.sky-kb svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; }
+.sky-retract .sky-view { height: calc(var(--sceneH) + var(--lane) + var(--kbH)); }
+.sky-retract .sky-kb { height: 0; opacity: 0; }
+.sky-kb .sky-enter-cue { cursor: pointer; }
+.sky-kb .sky-enter-cue .cap { fill: #91efd3; stroke: #f5fff3; stroke-width: 2; filter: drop-shadow(0 0 7px #b3f4d8) drop-shadow(0 3px 0 #49b7a8); }
+.sky-kb .sky-enter-cue text { fill: #24204e; font-size: 15px; font-weight: 700; }
+.sky-actions { flex: none; height: var(--act); }
+.sky-actions > div {
+  height: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  border-radius: 14px; color: #fff; background: linear-gradient(115deg, #382f70, #241e50 77%);
+}
+.sky-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sky-left { flex: 1; overflow: hidden; }
+.sky-actions-won { justify-content: center; }
+.sky-howto { color: #d8d0ff; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sky-enter { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.35em; padding: 0 .3em; border-radius: 6px; font: 700 .72em/1 Fredoka, sans-serif; color: #24204e; background: #ffffffb0; box-shadow: 0 2px #49b7a8; }
 .sky-veil { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
 .sky-flash { position: absolute; inset: 0; opacity: 0; }
 .sky-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
@@ -65,8 +122,8 @@ button.sky-tally:hover { filter: brightness(1.15); }
 /* Buttons */
 .sky-act {
   display: inline-flex; align-items: center; justify-content: center; gap: .45em;
-  min-height: 42px; padding: 0 1.15em; border: 0; border-radius: 13px;
-  font-size: clamp(13px, 2cqw, 17px) !important; font-weight: 600 !important; white-space: nowrap;
+  min-height: 40px; padding: 0 1em; border: 0; border-radius: 13px;
+  font-size: clamp(13px, 1.8cqw, 16px) !important; font-weight: 600 !important; white-space: nowrap;
   color: #f7f2ff !important; background: #564798;
   box-shadow: inset 0 2px #ffffff2e, 0 4px #181542;
   transition: transform .13s ease, filter .13s ease;
@@ -75,15 +132,16 @@ button.sky-tally:hover { filter: brightness(1.15); }
 .sky-act:enabled:active { transform: translateY(2px) scale(.98); }
 .sky-act:disabled { opacity: .5; cursor: default; }
 .sky-primary {
-  min-height: 48px; padding: 0 1.4em; font-weight: 700 !important; font-size: clamp(14px, 2.3cqw, 19px) !important;
+  min-height: 44px; padding: 0 1.1em; font-weight: 700 !important; font-size: clamp(14px, 2cqw, 17px) !important;
   color: #24204e !important; background: linear-gradient(#caffdf, #91efd3);
   box-shadow: inset 0 2px #f5fff3, 0 4px #49b7a8, 0 7px #17143d;
 }
-.sky-back { min-height: 36px; padding: 0 .9em; }
+.sky-back { min-height: 34px; padding: 0 .9em; }
 .sky-link { border: 0; background: none; color: #cfc6ff; font-size: 14px; text-decoration: underline; text-underline-offset: .2em; padding: 4px 6px; }
 
 /* Map */
-.sky-map { position: relative; aspect-ratio: 1600 / 768; overflow: clip; }
+.sky-mapview { overflow: clip; background: #251d54; }
+.sky-map { position: absolute; left: 0; top: var(--mapTop); width: 100%; aspect-ratio: 1600 / 768; }
 .sky-art { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
 .sky-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sky-path { fill: none; stroke: #ffffff30; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 3 22; }
@@ -109,13 +167,13 @@ button.sky-tally:hover { filter: brightness(1.15); }
 .sky-station[data-up] .sky-mark { color: #43245f; background: #ffda63; border-color: #fff0ac; box-shadow: 0 3px #b56836, 0 5px #351954; font-weight: 700; }
 .sky-station[data-done] .sky-mark { background: var(--mint); color: #272653; }
 .sky-station:disabled .sky-mark { opacity: .85; }
-.sky-chapter-nav {
-  position: absolute; top: 46%; display: grid; place-items: center;
+.sky .sky-chapter-nav {
+  position: absolute; bottom: 12px; display: grid; place-items: center;
   width: clamp(34px, 5.4cqw, 48px); height: clamp(34px, 5.4cqw, 48px);
   border: 2px solid #ffffff70; border-radius: 50%; background: #22194ccc; color: white;
 }
-.sky-prev { left: 1.4cqw; }
-.sky-next { right: 1.4cqw; }
+.sky-prev { left: 12px; }
+.sky-next { right: 12px; }
 .sky-banner {
   position: absolute; top: 4%; left: 50%; transform: translateX(-50%); margin: 0;
   display: inline-flex; gap: .4em; align-items: center; white-space: nowrap;
@@ -124,40 +182,18 @@ button.sky-tally:hover { filter: brightness(1.15); }
 }
 .sky-complete .sky-station .sky-mark { box-shadow: 0 0 14px #fff6b0, 0 3px #291757; }
 
-.sky-dock {
-  display: flex; align-items: center; gap: clamp(8px, 1.6cqw, 14px);
-  padding: clamp(10px, 1.8cqw, 16px) clamp(12px, 2.6cqw, 24px);
-  background: linear-gradient(115deg, #382f70, #241e50 77%);
-  border-top: 2px solid #c1adff55;
-}
-.sky-dock-text { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 2px; }
-.sky-dock-text strong { font-size: clamp(17px, 3.1cqw, 27px); font-weight: 650; color: #fff9ed; }
-.sky-dock-text span { font-size: clamp(12px, 1.9cqw, 15px); color: #d8d0ff; line-height: 1.35; }
-.sky-links { display: flex; justify-content: center; gap: 14px; padding: 4px 0 10px; background: #241e50; }
-
-/* Board: the light play surface under the band */
-.sky-board {
-  display: flex; flex-direction: column; gap: clamp(6px, 1.2cqw, 10px);
-  margin: 0 clamp(6px, 1.2cqw, 12px) clamp(6px, 1.2cqw, 12px);
-  padding: clamp(6px, 1.4cqw, 14px);
-  border-radius: clamp(12px, 2cqw, 18px);
-  background: #efeffb; color: #39385c; text-align: left;
-}
-.sky-coach { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 40px; padding: 0 4px; }
 .sky-goal {
-  display: inline-flex; align-items: center; gap: .45em; margin: 0;
-  padding: .45em .9em; border-radius: 12px; background: #fff1c2; color: #4a2f00; font-weight: 600; font-size: clamp(13px, 2cqw, 16px);
+  display: inline-flex; align-items: center; gap: .45em; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  padding: .35em .85em; border-radius: 12px; background: #fff1c2; color: #4a2f00; font-weight: 600; font-size: 14px;
 }
-.sky-settings { color: #595572; font-size: 13px; }
-.sky-hint { flex: 1; margin: 0; font-size: clamp(13px, 2cqw, 16px); font-weight: 600; min-height: 1.4em; }
-.sky-hint span { display: block; }
-.sky-deck .deck { box-shadow: 0 6px 18px #1d1b3f30; }
-.sky-deck .how-to { margin: 10px 8px 4px; }
-.sky-board .sky-dock { border-radius: 14px; border: 0; flex-wrap: wrap; justify-content: flex-end; }
-.sky-chips { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.sky-chip-label { font-size: 13px; color: #d8d0ff; margin-right: 2px; }
+.sky-hint { flex: 1; margin: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.sky-hint span + span::before { content: ' · '; }
+.sky-drill { min-height: 32px; flex: none; }
+.sky-deck { position: absolute; inset: 0; }
+.sky-chips { flex-wrap: nowrap; }
+.sky-chip-label { font-size: 13px; color: #d8d0ff; margin-right: 2px; flex: none; }
 .sky-chip {
-  border: 0; border-radius: 10px; min-height: 34px; padding: 0 .8em; font-size: 15px !important; font-weight: 650;
+  border: 0; border-radius: 10px; min-height: 32px; padding: 0 .8em; font-size: 15px !important; font-weight: 650; flex: none;
   background: var(--mint); color: var(--ink) !important; box-shadow: 0 3px #49aa9d; letter-spacing: .06em;
 }
 
@@ -166,34 +202,34 @@ button.sky-tally:hover { filter: brightness(1.15); }
 .sky-backdrop { position: absolute; inset: 0; background: #2a2156; }
 .sky-backdrop-art { position: absolute; inset: 0; opacity: .55; filter: saturate(1.1) blur(1px); border-radius: 0 !important; border: 0 !important; }
 .sky-backdrop::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, #1d1b3f55, #1d1b3fcc 80%); }
-.trail-words { position: relative; z-index: 1; color: white; padding: 0 4cqw; font-size: 2.9cqw; text-shadow: 0 2px 6px #0008; }
+.trail-words { position: relative; z-index: 1; color: white; text-align: center; padding: 0 4cqw; font-size: 2.9cqw; text-shadow: 0 2px 6px #0008; }
 .trail-words span { display: block; }
 .trail-words b { display: block; font-size: 9cqw; line-height: 1.15; color: var(--mint); }
 .trail-words strong { font-size: 2.6cqw; color: var(--gold); text-transform: uppercase; letter-spacing: .1em; }
 .trail-words .trail-done { font-size: 5cqw; color: var(--mint); text-transform: none; letter-spacing: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .sky-hint span, .trail-words span:has(+ span), .trail-words span + span { animation: sky-step 1s both; }
-  .sky-hint span:nth-child(2), .trail-words span:nth-child(2) { animation-delay: 1s; }
-  .sky-hint span:nth-child(3), .trail-words span:nth-child(3) { animation-delay: 2s; }
+  .trail-words span:has(+ span), .trail-words span + span { animation: sky-step 1s both; }
+  .trail-words span:nth-child(2) { animation-delay: 1s; }
+  .trail-words span:nth-child(3) { animation-delay: 2s; }
   @keyframes sky-step { from { opacity: .5; } 50% { color: #e56027; } to { opacity: 1; } }
   .trail-words b { animation: sky-pop .32s cubic-bezier(.2,1.5,.39,1) both; }
   @keyframes sky-pop { from { transform: scale(.6); opacity: 0; } }
 }
 
-/* Play */
-.sky-scene { position: relative; min-height: 120px; border-radius: 14px; }
-.sky-scene iframe { display: block; width: 100%; border: 0; }
+/* Play: the frame is exactly the picture and prompt strip, whatever the view's height does around it. */
+.sky-scene { overflow: clip; }
+.sky-scene iframe { display: block; width: 100%; height: calc(var(--sceneH) + var(--lane)); border: 0; }
 .sky-loading {
-  position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin: 0;
-  font-weight: 600; color: #39385c;
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; margin: 0;
+  font-weight: 600; color: #fff9e7; background: #1d1b3f;
 }
-.sky-loading.sky-failed { position: static; padding: 30px 0; }
-.sky-loading .sky-act { color: #f7f2ff; }
-.sky-cropped { height: var(--crop); overflow: clip; }
-.sky-cropped iframe { transform: translateY(var(--lift)); }
+.sky-loading p { margin: 0; }
+.sky-loading-actions { display: flex; gap: 10px; }
+.sky-drillview { position: absolute; inset: 0; z-index: 4; }
+.sky-drillview .trail-lesson { background: #2a2156; }
+.sky-return { position: absolute; left: 10px; top: 10px; z-index: 6; min-height: 34px; }
 
 /* Level end */
-.sky-won-board { background: #241c52; }
 .sky-won { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; border-radius: inherit; color: #fff9e7; text-align: center; }
 .sky-shade { position: absolute; inset: 0; background: linear-gradient(#2b1a6d70, #301e6fb0 44%, #25194ff2 84%); }
 .sky-rays {
@@ -202,8 +238,8 @@ button.sky-tally:hover { filter: brightness(1.15); }
   mask-image: radial-gradient(closest-side, #000 1%, transparent 94%);
 }
 .sky-halo { position: absolute; inset: 0; background: radial-gradient(ellipse 40% 58% at 50% 28%, #ffee89a0, #ff9eaf32 54%, transparent 100%); }
-.sky-won-content { position: absolute; inset: 0 0 auto; display: flex; flex-direction: column; align-items: center; padding: 1cqw 12px 0; }
-.sky-medal { position: relative; width: clamp(150px, 32cqw, 290px); aspect-ratio: 360 / 228; filter: drop-shadow(0 4px 2px #27135177); }
+.sky-won-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 12px; }
+.sky-medal { position: relative; width: clamp(150px, 30cqw, 290px); aspect-ratio: 360 / 228; filter: drop-shadow(0 4px 2px #27135177); }
 .sky-medal svg { display: block; width: 100%; height: 100%; }
 .sky-emblem {
   position: absolute; left: 50%; top: 51%; width: 51%; aspect-ratio: 1; transform: translate(-50%, -50%);
@@ -227,13 +263,11 @@ button.sky-tally:hover { filter: brightness(1.15); }
 }
 .sky-blue { background: linear-gradient(#cffff2, #86efda); box-shadow: 0 3px #57a2af, 0 5px #2d1c57; }
 .sky-more { pointer-events: auto; background: var(--mint); color: var(--ink) !important; }
-.sky-board .sky-won-dock { justify-content: center; flex-wrap: wrap; background: linear-gradient(100deg, #403378, #30235f); }
 .sky-fly { position: absolute; width: clamp(28px, 6cqw, 54px); transform: translate(-50%, -50%); color: #ffdb57; filter: drop-shadow(0 3px #f57941); }
 .sky-fly svg { width: 100%; height: auto; }
 
 /* Next stop */
-.sky-passage { position: absolute; inset: 0; display: grid; align-content: center; background: #251d54; }
-.sky-passage-map { position: relative; aspect-ratio: 1600 / 768; }
+.sky-passage { z-index: 5; overflow: clip; background: #251d54; }
 .sky-spot { position: absolute; width: 18cqw; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, #fffbd8, #c4ffebad 60%, transparent); }
 .sky-chapter-card {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; padding: .4em 1.2em; border-radius: 18px;
@@ -272,14 +306,16 @@ button.sky-tally:hover { filter: brightness(1.15); }
 .sky-records summary { cursor: pointer; font-weight: 600; }
 .sky-note { font-size: 13px; color: #d8d0ff; }
 
-.sky-dialog { width: min(770px, 92vw); box-sizing: border-box; background: #efeffb; border: none; border-radius: 1.4rem; }
-.sky-dialog::backdrop { background: #15132fcc; }
-.sky-dialog > .sky-act { margin-bottom: .75rem; }
-.sky-dialog .trail-lesson { background: #2a2156; }
-.sky-warning { color: #8c3900; text-align: center; margin: 10px; font-weight: 600; }
 
+/* Narrow stages keep every row; buttons drop their words before their icons, and long lines truncate. */
+.sky-narrow .sky-act:not(.sky-primary):has(.sky-ico) { font-size: 0 !important; gap: 0; padding: 0 12px; }
+.sky-narrow .sky-act:not(.sky-primary):has(.sky-ico) .sky-ico { width: 18px; height: 18px; }
+.sky-narrow .sky-muted, .sky-narrow .sky-chip-label, .sky-narrow .sky-warning { display: none; }
+.sky-narrow .sky-howto { font-size: 12.5px; }
+.sky-narrow .sky-wallet { gap: 4px; }
+.sky-narrow .sky-tally { padding: .25em .6em; }
 @container (width < 560px) {
-  .sky-band { grid-template-columns: auto 1fr auto; gap: 6px; }
+  .sky-band { grid-template-columns: auto 1fr auto; gap: 6px; padding: 0 10px; }
   .sky-brand { font-size: 15px; }
   .sky-bolt { display: none; }
   .sky-wallet { display: grid; grid-template-columns: auto auto; justify-items: end; gap: 3px 4px; }
@@ -287,20 +323,14 @@ button.sky-tally:hover { filter: brightness(1.15); }
   .sky-tally { padding: .25em .6em; }
   .sky-mark { padding: .2em .5em; gap: .2em; }
   .sky-mark .sky-ico { display: none; }
-  .sky-dock { display: grid; grid-template-columns: 1fr 1fr; }
-  .sky-dock-text { grid-column: 1 / -1; text-align: center; }
-  .sky-board .sky-dock { display: flex; justify-content: center; }
-  .sky-chips { flex-basis: 100%; justify-content: center; }
-  .sky-board .sky-won-dock { display: grid; grid-template-columns: 1fr 1fr 1fr; }
-  .sky-won-dock .sky-primary { grid-row: 1; grid-column: 1 / -1; }
-  .sky-won-dock .sky-act { padding: 0 .6em; }
   .sky-rack { grid-template-columns: 1fr 1fr; }
-  /* Islands' labels reach the map's sides on a phone, so chapter arrows move to the sky above them. */
-  .sky-chapter-nav { top: 3%; width: 30px; height: 30px; }
+  .sky-actions > div { padding: 0 8px; gap: 6px; }
   .trail-words { font-size: 3.4cqw; }
   .trail-words b { font-size: 7cqw; }
-  /* Keep the cue above the deck's own start hint, which sits on the screen's lower edge. */
   .trail-lesson { padding-bottom: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-view, .sky-kb, .sky-deckrow { transition: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sky-act, .sky-station { transition: none !important; }
