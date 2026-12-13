@@ -92,6 +92,9 @@ export function stageSize(width: number, height: number) {
   return { ...rows, total, picture, keyboard: picture * keyboardScale, keys, scene, mapTop }
 }
 
+// The longest a first visit stays blank waiting for the map's picture and font before the stage shows anyway.
+const arrivalMs = 2000
+
 type Parts = { area: HTMLElement; cue: HTMLElement; actions: HTMLElement; retract?: boolean }
 type Enter = { word: string; run: () => void }
 
@@ -103,7 +106,7 @@ export async function mountJourney(root: HTMLElement, games: Games) {
   let current: View | undefined
   let skip: (() => void) | undefined
 
-  const stage = node('section', '', 'sky')
+  const stage = node('section', '', 'sky sky-arriving')
   stage.setAttribute('aria-label', 'Strong Type')
   stage.innerHTML = `
     <header class="sky-band">
@@ -980,7 +983,19 @@ export async function mountJourney(root: HTMLElement, games: Games) {
     reveal()
   }
 
+  // A visit goes from the blank page straight to the drawn map: the stage stays unseen until the map's
+  // picture and Fredoka are ready, so it never shows an empty picture area or a font swap.
+  function arrive() {
+    const art = view.querySelector<HTMLImageElement>('.sky-art')!
+    const ready = Promise.all([art.decode(), document.fonts.load('700 1em Fredoka')]).catch(() => {})
+    void Promise.race([ready, new Promise(done => setTimeout(done, arrivalMs))]).then(() => {
+      stage.classList.remove('sky-arriving')
+      if (motion()) stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: glide })
+    })
+  }
+
   map(undefined, 'none')
+  arrive()
   return () => {
     skip?.()
     holding?.()

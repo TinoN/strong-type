@@ -12,7 +12,7 @@
     "test": "npm run build && X_LOCAL_OBSERVABILITY=false WRANGLER_WRITE_LOGS=false node --test test/*.test.mjs",
     "check": "tsc --noEmit && npm test && wrangler deploy --env production --dry-run",
     "dev:ranking": "npm run dev -- --config wrangler.ranking.jsonc --test-scheduled",
-    "test:stage": "npm run build && node --test test/stage.e2e.mjs test/stage-details.e2e.mjs"
+    "test:stage": "npm run build && node --test test/first-paint.e2e.mjs test/stage.e2e.mjs test/stage-details.e2e.mjs"
   },
   "devDependencies": {
     "typescript": "7.0.2",

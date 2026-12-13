@@ -81,6 +81,9 @@ export async function launch({ reducedMotion = false } = {}) {
   const page = {
     errors,
     send,
+    on(method, callback) {
+      listeners.add(message => { if (message.method === method) callback(message.params) })
+    },
     async size(width, height) {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
     },

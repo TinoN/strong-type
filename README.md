@@ -65,7 +65,7 @@ npm run dev       # Local diagnostic harness on loopback, applies local migratio
 npm run build     # Build the static site into dist
 npm test          # Build, then run the progress, ranking, routing and game tests
 npm run check     # Type-check, test and run a production deploy dry run (uploads nothing)
-npm run test:stage  # Walk the journey stage in headless Chrome at four window sizes
+npm run test:stage  # Check the first paint and walk the journey stage in headless Chrome at four window sizes
 ```
 
 Use these scripts rather than bare `wrangler dev`, which captures local request traces by default. Keep Cloudflare credentials and real player data out of development. GitHub Actions runs `npm run check` on pull requests and deploys pushes to `main`.

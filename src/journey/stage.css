@@ -3,7 +3,8 @@
 html.sky-page, html.sky-page body { min-height: 100%; }
 html.sky-page body { overflow-x: hidden; }
 main:has(> .sky) { max-width: none; padding: 0; }
-main:has(> .sky) ~ footer { display: none; }
+/* Laid out but unseen until the first map's picture and font are ready (arrive() in index.ts). */
+.sky.sky-arriving { opacity: 0; }
 .sky {
   --ink: #211d49; --mint: #b3f4d8; --gold: #ffe27c;
   container-type: inline-size;

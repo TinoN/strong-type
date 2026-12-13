@@ -1,0 +1,4 @@
+/* Linked from index.html, so the empty page has the stage's background from its first frame, before any
+   script or the deck's styles load. Matches body in deck.css. */
+html { background: #efeffb; }
+noscript p { margin: 48px 16px; text-align: center; font: 16px/1.4 sans-serif; color: #39385c; }

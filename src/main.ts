@@ -11,6 +11,8 @@ if (frame?.round) {
 } else if (import.meta.env.MODE === 'harness' && location.hostname === '127.0.0.1') {
   void import('./harness').then(({ mount }) => mount(main))
 } else {
+  // The page has no text of its own until the stage arrives, so a failed load must say so.
   void Promise.all([import('./journey'), import('./journey/games')])
     .then(([{ mountJourney }, { games }]) => mountJourney(main, games(import.meta.url)))
+    .catch(() => { main.textContent = 'Strong Type could not load. Check your connection, then reload the page.' })
 }
