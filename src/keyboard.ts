@@ -31,11 +31,14 @@ const deLayout: Layout = {
   zones: ['^1qay<', '2wsx', '3edc', '45rtfgvbz', '', ' ', '67uhjnm', '8ik,', '9ol.', "0pü+#äö'-ß´"],
   shifted: '°!"§$%&/()=?`QWERTZUIOPÜ*ASDFGHJKLÖÄ\'>YXCVBNM;:_',
   unshifted: "^1234567890ß´qwertzuiopü+asdfghjklöä#<yxcvbnm,.-",
+  // Widths follow the physical Apple German board: the left shift is about a tab, the tall
+  // return leaves an empty spacer on the letter row and a narrow cap on the home row, and the
+  // right shift is wide. Keeping every row at ~15 units also keeps it inside the 750 canvas.
   rows: [
     ['', 0, '^1234567890ß´', 'delete', 2],
-    ['tab', 1.5, 'qwertzuiopü+', '\\', 1.5],
-    ['caps', 1.75, "asdfghjklöä#", 'return', 2.25],
-    ['shift', 2.25, '<yxcvbnm,.-', 'shift', 2.75],
+    ['tab', 1.5, 'qwertzuiopü+', '', 1.5],
+    ['caps', 1.75, "asdfghjklöä#", 'return', 1.5],
+    ['shift', 1.5, '<yxcvbnm,.-', 'shift', 2.5],
   ],
   home: 'asdf  jklö',
 }
