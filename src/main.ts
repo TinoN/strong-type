@@ -8,7 +8,7 @@ if (frame?.round) {
     document.body.textContent = 'Could not load this game.'
     frame.round?.hooks.onError?.()
   })
-} else if (import.meta.env.MODE === 'harness' && location.hostname === '127.0.0.1') {
+} else if (import.meta.env.MODE === 'harness' && location.hostname === '127.0.0.1' && !location.search) {
   void import('./harness').then(({ mount }) => mount(main))
 } else {
   // The page has no text of its own until the stage arrives, so a failed load must say so.
