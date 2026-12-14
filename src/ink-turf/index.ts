@@ -10,6 +10,12 @@ type Hooks = {
 
 const rival = 'querjnzl'
 
+// Letter rows per layout. The German rows use the same physical key positions as
+// US QWERTY (QWERTZ), so the tile grid stays intact; umlauts and ß replace [ ], ; ' . /
+const tileRows = (german: boolean) => german
+  ? ['qwertzuiopü+', 'asdfghjklöä', 'yxcvbnm,.-']
+  : ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm,./']
+
 function arena() {
   const content = document.createElement('div')
   content.className = 'ink-arena'
@@ -20,7 +26,8 @@ function arena() {
     <div class="ink-line"></div>`
   const field = content.querySelector('.ink-field')!
   const tiles = new Map<string, HTMLElement>()
-  for (const [row, letters] of ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm,./'].entries()) {
+  const german = (navigator.languages ?? [navigator.language]).some(tag => /^de(-|$)/i.test(tag))
+  for (const [row, letters] of tileRows(german).entries()) {
     for (const [column, key] of [...letters].entries()) {
       const tile = document.createElement('b')
       tile.textContent = key.toUpperCase()

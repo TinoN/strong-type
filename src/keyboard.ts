@@ -1,19 +1,63 @@
 const colours = ['#ff5d8f', '#ffa514', '#17c3a2', '#4d8dff', '#a685ff']
 const mirror = (finger: number) => Math.min(finger, 9 - finger)
 const colour = (finger: number) => colours[mirror(finger)]!
-const zones = ['`1qaz', '2wsx', '3edc', '45rtfgvb', '', ' ', '67yuhjnm', '8ik,', '9ol.', "0-=p[];'/\\"]
-export const fingerFor = (key: string) => zones.findIndex(zone => key.length === 1 && zone.includes(key))
-const shifted = '~!@#$%^&*()_+{}|:"<>?'
-const unshifted = "`1234567890-=[]\\;',./"
-export const baseKey = (key: string) => key && (unshifted[shifted.indexOf(key)] ?? key.toLowerCase())
+
+type Layout = {
+  zones: string[]
+  shifted: string
+  unshifted: string
+  rows: readonly (readonly [string, number, string, string, number])[]
+  // Home-row letters per finger, used for finger guidance (coach.ts).
+  home: string
+}
+
+// US QWERTY, the original layout.
+const usLayout: Layout = {
+  zones: ['`1qaz', '2wsx', '3edc', '45rtfgvb', '', ' ', '67yuhjnm', '8ik,', '9ol.', "0-=p[];'/\\"],
+  shifted: '~!@#$%^&*()_+{}|:"<>?',
+  unshifted: "`1234567890-=[]\\;',./",
+  rows: [
+    ['', 0, '`1234567890-=', 'delete', 2],
+    ['tab', 1.5, 'qwertyuiop[]', '\\', 1.5],
+    ['caps', 1.75, "asdfghjkl;'", 'return', 2.25],
+    ['shift', 2.25, 'zxcvbnm,./', 'shift', 2.75],
+  ],
+  home: 'asdf  jkl;',
+}
+
+// German QWERTZ (Apple MacBook layout): y/z swapped, umlauts and ß on the letter
+// keys (ö ä on the home row, ü + and ß - on the letter rows). Physical keys stay
+// in the same places, only labels change.
+const deLayout: Layout = {
+  zones: ['^1qaz', '2wsx', '3edc', '45rtfgvb', '', ' ', '67yuhjnm', '78ikö', '9olä', "0pü+#'<>"],
+  shifted: '°!"§$%&/()=?*+~\'`}{',
+  unshifted: "^1234567890-ßü+#'<>",
+  rows: [
+    ['', 0, '^1234567890-=', 'delete', 2],
+    ['tab', 1.5, 'qwertzuiopü+', '\\', 1.5],
+    ['caps', 1.75, "asdfghjklöä", 'return', 2.25],
+    ['shift', 2.25, 'yxcvbnm,.-', 'shift', 2.75],
+  ],
+  // Zones follow the drawn rows. The right index zone covers 7, 8, y, h, j, n and m,
+  // so the home row lists j twice, exactly as the US layout lists k twice.
+  home: 'asdf  jjklö',
+}
+
+const detectLayout = (): Layout => {
+  // navigator.languages is the browser's best guess; German users get QWERTZ.
+  const langs = navigator.languages ?? [navigator.language]
+  const german = langs.some(tag => /^de(-|$)/i.test(tag))
+  return german ? deLayout : usLayout
+}
+
+const layout = detectLayout()
+
+export const fingerFor = (key: string) => layout.zones.findIndex(zone => key.length === 1 && zone.includes(key))
+export const baseKey = (key: string) => key && (layout.unshifted[layout.shifted.indexOf(key)] ?? key.toLowerCase())
 export const needsShift = (key: string) => key !== baseKey(key)
-const withShift = (key: string) => shifted[unshifted.indexOf(key)] ?? key.toUpperCase()
-const rows = [
-  ['', 0, '`1234567890-=', 'delete', 2],
-  ['tab', 1.5, 'qwertyuiop[]', '\\', 1.5],
-  ['caps', 1.75, "asdfghjkl;'", 'return', 2.25],
-  ['shift', 2.25, 'zxcvbnm,./', 'shift', 2.75],
-] as const
+const withShift = (key: string) => layout.shifted[layout.unshifted.indexOf(key)] ?? key.toUpperCase()
+const rows = layout.rows
+export const homeRow = () => layout.home
 
 type Point = { x: number; y: number }
 type Key = Point & { finger: number; group: SVGGElement }
@@ -78,8 +122,9 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
         group.classList.toggle('armed', armed)
         group.querySelector('text')!.textContent = armed ? 'shift on' : 'shift'
       }
-      for (const symbol of unshifted) {
-        keys.get(symbol)!.group.querySelector('text')!.textContent = armed ? withShift(symbol) : symbol
+      for (const symbol of layout.unshifted) {
+        const key = keys.get(symbol)
+        if (key) key.group.querySelector('text')!.textContent = armed ? withShift(symbol) : symbol
       }
     },
     get lit() { return !!lit },
@@ -125,7 +170,7 @@ function gloves(svg: SVGSVGElement, keys: Map<string, Key>) {
     const paths = [outer, inner, fill].map(layer => draw(layer, 'path', { 'stroke-width': width + (layer === outer ? 6 : 0) }))
     return (d: string) => paths.forEach(path => path.setAttribute('d', d))
   }
-  const fingers = Array.from('asdf  jkl;', (letter, index) => {
+  const fingers = Array.from(layout.home, (letter, index) => {
     const home: Point = letter === ' ' ? { x: index === 4 ? 305 : 373, y: 228 } : keys.get(letter)!
     const shape = mirror(index)
     return {

@@ -1,5 +1,5 @@
 import { mountDeck } from '../deck'
-import { baseKey, needsShift, fingerFor } from '../keyboard'
+import { baseKey, needsShift, fingerFor, homeRow } from '../keyboard'
 import type { Keys } from '../keyboard'
 import { positionScore } from './progress.ts'
 import { sound } from '../sound'
@@ -7,21 +7,20 @@ import { controls } from '../sound/cues'
 
 const fingers = ['Left little', 'Left ring', 'Left middle', 'Left index', 'Left thumb',
   'Right thumb', 'Right index', 'Right middle', 'Right ring', 'Right little']
-const home = 'ASDF  JKL;'
 export const label = (key: string) => key === ' ' ? 'Space' : key
 
 export function movement(key: string) {
   const base = baseKey(key)
   const finger = fingerFor(base)
-  const start = home[finger]
+  const start = homeRow()[finger]!
   const shift = needsShift(key) ? `Hold ${finger < 5 ? 'right' : 'left'} Shift. ` : ''
-  const move = base === ' ' ? 'Thumb → Space' : `${fingers[finger]} finger · ${start === base.toUpperCase() ? 'tap' : start + ' →'} ${base.toUpperCase()}`
+  const move = base === ' ' ? 'Thumb → Space' : `${fingers[finger]} finger · ${start.toUpperCase() === base.toUpperCase() ? 'tap' : start.toUpperCase() + ' →'} ${base.toUpperCase()}`
   return `${shift}${move}. ${shift ? 'Release Shift.' : 'Lift after each tap.'}`
 }
 
 export function demonstrate(node: HTMLElement, key: string) {
   const finger = fingerFor(baseKey(key))
-  const steps = [key === ' ' ? 'Rest your thumb' : `Start on ${home[finger]}`, movement(key), `Lift and try ${label(key)} again`]
+  const steps = [key === ' ' ? 'Rest your thumb' : `Start on ${homeRow()[finger]!.toUpperCase()}`, movement(key), `Lift and try ${label(key)} again`]
   node.replaceChildren(...steps.map(text => {
     const step = document.createElement('span')
     step.textContent = text
