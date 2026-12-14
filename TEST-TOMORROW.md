@@ -7,9 +7,12 @@
    cd /tmp/strong-type
    npm run dev
    ```
-   This runs `wrangler dev` at http://127.0.0.1:8787
+   This runs `wrangler dev` at http://127.0.0.1:8788 (8787 if free)
 
-2. Open http://127.0.0.1:8787 in your browser
+2. Open the page with a query string, e.g. http://127.0.0.1:8788/?x=1
+   A bare `http://127.0.0.1:8788/` shows the developer input-check harness
+   instead of the game, because the dev build runs with `--mode harness`.
+   Any query string switches to the real game.
 
 3. The game auto-detects German layout if your browser languages include `de-*`
    (check: `navigator.languages` in browser console)
