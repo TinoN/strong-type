@@ -1,8 +1,8 @@
 import { mountDeck } from '../deck'
-import { homeRow } from '../keyboard'
+import { homeRow, layoutText } from '../keyboard.ts'
 import './stage.css'
 
-const phrases = ['fjdk', 'sla;', 'fjdksla;']
+const phrases = ['fjdk', layoutText('sla;'), layoutText('fjdksla;')]
 const reaches = ['frf', 'juj']
 const positions = phrases.join('').length
 // Home-row lanes per layout; the German home row swaps ; for ö (same key).

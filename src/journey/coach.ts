@@ -12,15 +12,19 @@ export const label = (key: string) => key === ' ' ? 'Space' : key
 export function movement(key: string) {
   const base = baseKey(key)
   const finger = fingerFor(base)
-  const start = homeRow()[finger]!
+  // A key outside the drawn zones (or an unknown character) has no finger to guide from.
+  const start = finger < 0 ? null : homeRow()[finger]
   const shift = needsShift(key) ? `Hold ${finger < 5 ? 'right' : 'left'} Shift. ` : ''
-  const move = base === ' ' ? 'Thumb → Space' : `${fingers[finger]} finger · ${start.toUpperCase() === base.toUpperCase() ? 'tap' : start.toUpperCase() + ' →'} ${base.toUpperCase()}`
+  const move = base === ' ' ? 'Thumb → Space'
+    : !start ? `Reach for ${base.toUpperCase()}.`
+    : `${fingers[finger]} finger · ${start.toUpperCase() === base.toUpperCase() ? 'tap' : start.toUpperCase() + ' →'} ${base.toUpperCase()}`
   return `${shift}${move}. ${shift ? 'Release Shift.' : 'Lift after each tap.'}`
 }
 
 export function demonstrate(node: HTMLElement, key: string) {
   const finger = fingerFor(baseKey(key))
-  const steps = [key === ' ' ? 'Rest your thumb' : `Start on ${homeRow()[finger]!.toUpperCase()}`, movement(key), `Lift and try ${label(key)} again`]
+  const home = finger < 0 ? null : homeRow()[finger]
+  const steps = [key === ' ' ? 'Rest your thumb' : home ? `Start on ${home.toUpperCase()}` : 'Rest your hands', movement(key), `Lift and try ${label(key)} again`]
   node.replaceChildren(...steps.map(text => {
     const step = document.createElement('span')
     step.textContent = text

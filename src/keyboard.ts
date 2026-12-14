@@ -25,32 +25,54 @@ const usLayout: Layout = {
   home: 'asdf  jkl;',
 }
 
-// German QWERTZ (Apple MacBook layout): y/z swapped, umlauts and ß on the letter
-// keys (ö ä on the home row, ü + and ß - on the letter rows). Physical keys stay
-// in the same places, only labels change.
+// Apple MacBook German (ISO): the number row ends in ß ´, the letter rows carry ü +, ö ä #
+// and the bottom row starts with the extra < key. Shifted symbols line up position for position.
 const deLayout: Layout = {
-  zones: ['^1qaz', '2wsx', '3edc', '45rtfgvb', '', ' ', '67yuhjnm', '78ikö', '9olä', "0pü+#'<>"],
-  shifted: '°!"§$%&/()=?*+~\'`}{',
-  unshifted: "^1234567890-ßü+#'<>",
+  zones: ['^1qay<', '2wsx', '3edc', '45rtfgvbz', '', ' ', '67uhjnm', '8ik,', '9ol.', "0pü+#äö'-ß´"],
+  shifted: '°!"§$%&/()=?`QWERTZUIOPÜ*ASDFGHJKLÖÄ\'>YXCVBNM;:_',
+  unshifted: "^1234567890ß´qwertzuiopü+asdfghjklöä#<yxcvbnm,.-",
   rows: [
-    ['', 0, '^1234567890-=', 'delete', 2],
+    ['', 0, '^1234567890ß´', 'delete', 2],
     ['tab', 1.5, 'qwertzuiopü+', '\\', 1.5],
-    ['caps', 1.75, "asdfghjklöä", 'return', 2.25],
-    ['shift', 2.25, 'yxcvbnm,.-', 'shift', 2.75],
+    ['caps', 1.75, "asdfghjklöä#", 'return', 2.25],
+    ['shift', 2.25, '<yxcvbnm,.-', 'shift', 2.75],
   ],
-  // Zones follow the drawn rows. The right index zone covers 7, 8, y, h, j, n and m,
-  // so the home row lists j twice, exactly as the US layout lists k twice.
-  home: 'asdf  jjklö',
+  home: 'asdf  jklö',
 }
 
+const readStored = () => {
+  try { return localStorage.getItem('strong-type-layout') } catch { return null }
+}
 const detectLayout = (): Layout => {
-  // navigator.languages is the browser's best guess; German users get QWERTZ.
-  const langs = navigator.languages ?? [navigator.language]
-  const german = langs.some(tag => /^de(-|$)/i.test(tag))
+  // A manual override wins; otherwise the browser's language is the first guess.
+  const stored = readStored()
+  const german = stored ? stored === 'de' : (navigator.languages ?? [navigator.language]).some(tag => /^de(-|$)/i.test(tag))
   return german ? deLayout : usLayout
 }
 
 const layout = detectLayout()
+export const isGerman = () => layout === deLayout
+export const layoutLabel = () => (isGerman() ? 'QWERTZ' : 'QWERTY')
+// Prompts are written for the US board; German drills teach the same finger on the German key.
+export const layoutText = (text: string) => (isGerman() ? text.replace(/;/g, 'ö').replace(/\//g, 'ß') : text)
+export const toggleLayout = () => {
+  try { localStorage.setItem('strong-type-layout', isGerman() ? 'us' : 'de') } catch { /* private mode */ }
+  location.reload()
+}
+// One press of a discriminator key reveals the physical board and switches when it disagrees.
+if (typeof window !== "undefined") window.addEventListener('keydown', event => {
+  const physical = event.code === 'Semicolon'
+    ? (event.key === 'ö' ? 'de' : event.key === ';' ? 'us' : null)
+    : event.code === 'Quote'
+      ? (event.key === '#' ? 'de' : event.key === "'" ? 'us' : null)
+      : event.code === 'BracketLeft'
+        ? (event.key === 'ü' ? 'de' : event.key === '[' ? 'us' : null)
+        : null
+  if (physical && physical !== (isGerman() ? 'de' : 'us')) {
+    try { localStorage.setItem('strong-type-layout', physical) } catch { /* private mode */ }
+    location.reload()
+  }
+}, true)
 
 export const fingerFor = (key: string) => layout.zones.findIndex(zone => key.length === 1 && zone.includes(key))
 export const baseKey = (key: string) => key && (layout.unshifted[layout.shifted.indexOf(key)] ?? key.toLowerCase())

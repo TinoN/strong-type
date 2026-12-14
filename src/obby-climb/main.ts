@@ -1,11 +1,12 @@
 import { mountDeck, inRound } from '../deck'
+import { layoutText } from '../keyboard.ts'
 import { courseRenderer, type Climb } from './art'
 import './course.css'
 
 const prompts = {
   inner: 'fjdkjfkdfkjdjkfd',
   pair: 'fjjfjffjfjfjfjjf',
-  home: 'fjdksla;djfs;lak',
+  home: layoutText('fjdksla;djfs;lak'),
 }
 const pool = document.querySelector<HTMLSelectElement>('#pool')!
 const count = document.querySelector<HTMLSelectElement>('#count')!

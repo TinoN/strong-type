@@ -1,4 +1,6 @@
-const songs = { 8: 'fjdksla;jfkdls;a', 4: 'fjdkjfkdffjjddkk' }
+import { layoutText } from '../keyboard.ts'
+
+const songs = { 8: layoutText('fjdksla;jfkdls;a'), 4: 'fjdkjfkdffjjddkk' }
 
 // Advance the prompt on input, never on landing: a second key can arrive mid-jump.
 export class CourseRun {
