@@ -6,8 +6,11 @@ type Layout = {
   zones: string[]
   shifted: string
   unshifted: string
-  // Per row: [left key, left width in units, letters, right key, right width, height in rows].
-  rows: readonly (readonly [string, number, string, string, number, number?])[]
+  // Per row: [left key, left width in units, letters, right key, right width].
+  rows: readonly (readonly [string, number, string, string, number])[]
+  // The return, drawn once as one key out of its parts: [row, width in units] each. On the German
+  // ISO board it is an L spanning two rows, its head wider than its foot, flush with the right edge.
+  enter?: readonly (readonly [number, number])[]
   // Home-row letters per finger, used for finger guidance (coach.ts).
   home: string
 }
@@ -20,9 +23,10 @@ const usLayout: Layout = {
   rows: [
     ['', 0, '`1234567890-=', 'delete', 2],
     ['tab', 1.5, 'qwertyuiop[]', '\\', 1.5],
-    ['caps', 1.75, "asdfghjkl;'", 'return', 2.25],
+    ['caps', 1.75, "asdfghjkl;'", '', 0],
     ['shift', 2.25, 'zxcvbnm,./', 'shift', 2.75],
   ],
+  enter: [[2, 2.25]],
   home: 'asdf  jkl;',
 }
 
@@ -32,16 +36,16 @@ const deLayout: Layout = {
   zones: ['^1qay<', '2wsx', '3edc', '45rtfgvbz', '', ' ', '67uhjnm', '8ik,', '9ol.', "0pü+#äö'-ß´"],
   shifted: '°!"§$%&/()=?`QWERTZUIOPÜ*ASDFGHJKLÖÄ\'>YXCVBNM;:_',
   unshifted: "^1234567890ß´qwertzuiopü+asdfghjklöä#<yxcvbnm,.-",
-  // Widths follow the physical Apple German board: the left shift is about a tab, the tall
-  // return leaves an empty spacer on the letter row and a narrow cap on the home row, and the
-  // right shift is wide. Keeping every row at ~15 units also keeps it inside the 750 canvas.
+  // Widths follow the physical Apple German board: tab and caps on the left, a wide right shift,
+  // and one L-shaped return whose head covers the + key and whose foot covers the # key.
   rows: [
     ['', 0, '^1234567890ß´', 'delete', 2],
-    // The ISO return is one tall key: its head sits on the tab row, its foot on the caps row.
-    ['tab', 1.5, 'qwertzuiopü+', 'return', 1.5, 2],
+    ['tab', 1.5, 'qwertzuiopü+', '', 0],
     ['caps', 1.75, "asdfghjklöä#", '', 0],
     ['shift', 1.25, '<yxcvbnm,.-', 'shift', 2.75],
   ],
+  // [row, width in units] of each part: the head on the tab row, the foot on the caps row.
+  enter: [[1, 1.5], [2, 1.25]],
   home: 'asdf  jklö',
 }
 
@@ -99,18 +103,20 @@ function draw<T extends keyof SVGElementTagNameMap>(parent: SVGElement, tag: T, 
 // The caps show the shifted letter, except for ß: 'ß'.toUpperCase() is 'SS', which no key carries.
 const cap = (char: string) => char === 'ß' ? char : char.toUpperCase()
 
+// Right edge of the board: every row is 15 units wide, starting at x=15 in the 750-wide viewBox.
+const RIGHT = 735
+
 export function keyboard(svg: SVGSVGElement, press: (character: string) => void, toggleShift?: () => void) {
   const shifts: SVGGElement[] = []
   let armed = false
   let exact = !!toggleShift
   let enter: SVGGElement | undefined
   const keys = new Map<string, Key>()
-  function key(x: number, y: number, units: number, label: string, tall = 1) {
+  function key(x: number, y: number, units: number, label: string) {
     const width = units * 48
     const finger = fingerFor(label)
     const group = draw(svg, 'g', { class: finger < 0 ? 'modifier' : 'key' })
-    const rise = (tall - 1) * 48
-    draw(group, 'rect', { class: 'cap', x: x + 2, y: y + 2, width: width - 4, height: 43 + rise, rx: 8 })
+    draw(group, 'rect', { class: 'cap', x: x + 2, y: y + 2, width: width - 4, height: 43, rx: 8 })
     if (finger >= 0) {
       keys.set(label, { group, finger, x: x + width / 2, y: y + 35 })
       group.style.setProperty('--finger', colour(finger))
@@ -120,20 +126,31 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
       shifts.push(group)
       group.classList.toggle('shift-key', exact)
       group.onclick = () => { if (exact) toggleShift?.() }
-    } else if (label === 'return') enter = group
+    }
     if (label === 'f' || label === 'j') {
       draw(group, 'rect', { x: x + 19, y: y + 33, width: 10, height: 2, rx: 1, fill: '#26234788' })
     }
-    draw(group, 'text', { x: x + width / 2, y: y + (finger < 0 ? 27 : 20) + rise / 2 }).textContent =
+    draw(group, 'text', { x: x + width / 2, y: y + (finger < 0 ? 27 : 20) }).textContent =
       finger < 0 ? label : cap(label)
     return x + width
   }
-  rows.forEach(([left, start, letters, right, end, tall], row) => {
+  rows.forEach(([left, start, letters, right, end], row) => {
     const y = 8 + row * 48
     let x = start ? key(15, y, start, left) : 15
     for (const letter of letters) x = key(x, y, 1, letter)
-    if (end) key(x, y, end, right, tall ?? 1)
+    if (end) key(x, y, end, right)
   })
+  // The return is one key with one click target, whatever shape its cap has: on the German ISO
+  // board it spans two rows as an L, its head wider than its foot, flush with the board's edge.
+  for (const [row, units] of layout.enter ?? []) {
+    const y = 8 + row * 48
+    const width = units * 48
+    const group = draw(svg, 'g', { class: 'modifier' })
+    draw(group, 'rect', { class: 'cap', x: RIGHT - width + 2, y: y + 2, width: width - 4, height: 43, rx: 8 })
+    group.onclick = () => press('return')
+    draw(group, 'text', { x: RIGHT - width / 2, y: y + 27 }).textContent = 'return'
+    enter = group
+  }
   let x = 15
   for (let i = 0; i < 8; i++) x = key(x, 200, i === 3 ? 6.25 : 1.25, i === 3 ? ' ' : '')
 
