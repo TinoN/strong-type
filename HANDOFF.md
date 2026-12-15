@@ -24,14 +24,19 @@ Zehn Commits ueber `main` hinaus, alle German-Layout-Arbeit:
 
 Die Rueckgabe ist in beiden Layouts **ein** Element, kein Teil der Zeile:
 `layout.enter` traegt pro Teile `[row, breite in Units]`.
-Der Renderer zieht alle Caps rechtsbuendig an `RIGHT = 735`, gruppiert in einem `<g class="modifier">`
-mit genau einem Klickziel und genau einem Label auf dem breitesten Teil.
+Der Renderer zeichnet **ein** `<path>` (eine Kontur durch die Ecken der Teile, `rounded()` rundet
+jede Ecke), gruppiert in einem `<g class="modifier">` mit genau einem Klickziel und genau einem
+Label auf dem Fuss. Kopf und Fuss sind so ein einziger Keycap, keine zwei uebereinanderliegenden Tasten.
 
-- DE: Kopf 1.5u auf Zeile 2, Fuss 1.25u auf Zeile 3 - umgekehrtes L, das `+` oben und `#` unten einschliesst.
-- US: 2.25u auf Zeile 3 (caps), wie bisher.
+Breiten, damit jede Zeile genau 15 units ergibt:
 
-Grund: vorher wurde die Rueckgabe pro Zeile als eigener Cap gezeichnet und lag unter/ueber anderen
-Tasten schief; `#` deckelte den linken Rand ab. Die Zeilen-Specs enthalten jetzt nur noch linke Modifikatoren.
+- DE Zeile 2 (tab): tab 1.5 + 12 Tasten + Kopf 1.5 = 15.
+- DE Zeile 3 (caps): caps 1.75 + 12 Tasten + Fuss 1.25 = 15.
+- US Zeile 3 (caps): caps 1.75 + 11 Tasten + Return 2.25 = 15.
+
+Der Kopf (1.5u) steht ueber den letzten 1.5u der Zeile, der Fuss (1.25u) ueber den letzten 1.25u -
+ein umgekehrtes L, wie am physischen Apple-Board. Vorher war der Fuss 1.25u aber als eigener Cap
+gezeichnet und deckelte das `#` ab; jetzt ist alles eine Kontur.
 
 ## Verifiziert am 2026-12-15
 

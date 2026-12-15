@@ -44,7 +44,8 @@ const deLayout: Layout = {
     ['caps', 1.75, "asdfghjklöä#", '', 0],
     ['shift', 1.25, '<yxcvbnm,.-', 'shift', 2.75],
   ],
-  // [row, width in units] of each part: the head on the tab row, the foot on the caps row.
+  // [row, width in units] of each part: the head on the tab row, the foot on the caps row. Each row
+  // adds up to 15 units: tab 1.5 + 12 keys + 1.5, and caps 1.75 + 12 keys + 1.25.
   enter: [[1, 1.5], [2, 1.25]],
   home: 'asdf  jklö',
 }
@@ -106,6 +107,26 @@ const cap = (char: string) => char === 'ß' ? char : char.toUpperCase()
 // Right edge of the board: every row is 15 units wide, starting at x=15 in the 750-wide viewBox.
 const RIGHT = 735
 
+// One cap outline through its corners, every corner rounded by r: the return spans rows, so it is a
+// single shape rather than a stack of rects.
+function rounded(points: readonly (readonly [number, number])[], r: number) {
+  const at = (i: number) => points[(i + points.length) % points.length]!
+  let d = ''
+  for (let i = 0; i < points.length; i++) {
+    const [x, y] = at(i)
+    const [px, py] = at(i - 1)
+    const [qx, qy] = at(i + 1)
+    // Step back from the corner along both edges, then curve through it.
+    const step = (ax: number, ay: number) => {
+      const length = Math.hypot(ax, ay) || 1
+      const k = Math.min(r, length / 2) / length
+      return `${x + ax * k},${y + ay * k}`
+    }
+    d += `${i ? 'L' : 'M'}${step(px - x, py - y)}Q${x},${y} ${step(qx - x, qy - y)}`
+  }
+  return `${d}Z`
+}
+
 export function keyboard(svg: SVGSVGElement, press: (character: string) => void, toggleShift?: () => void) {
   const shifts: SVGGElement[] = []
   let armed = false
@@ -140,19 +161,24 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
     for (const letter of letters) x = key(x, y, 1, letter)
     if (end) key(x, y, end, right)
   })
-  // The return is one key with one click target, whatever shape its cap has: on the German ISO
-  // board it spans two rows as an L, its head wider than its foot, flush with the board's edge.
+  // The return is one key: one click target, one cap, one label, whatever shape it has. On the
+  // German ISO board it spans two rows as an L, its foot wider than its head, flush with the edge.
   const parts = layout.enter ?? []
   if (parts.length) {
     const group = draw(svg, 'g', { class: 'modifier' })
-    for (const [row, units] of parts) {
-      const width = units * 48
-      draw(group, 'rect', { class: 'cap', x: RIGHT - width + 2, y: 10 + row * 48, width: width - 4, height: 43, rx: 8 })
-    }
+    const head = parts[0]!
+    const foot = parts.at(-1)!
+    const x = (units: number) => RIGHT - units * 48 + 2
+    const y = (row: number) => 10 + row * 48
+    // One outline through the parts' corners, so head and foot read as a single keycap.
+    const corners: [number, number][] = head === foot
+      ? [[x(head[1]), y(head[0])], [RIGHT - 2, y(head[0])], [RIGHT - 2, y(head[0]) + 43], [x(head[1]), y(head[0]) + 43]]
+      : [[x(head[1]), y(head[0])], [RIGHT - 2, y(head[0])], [RIGHT - 2, y(foot[0]) + 43],
+         [x(foot[1]), y(foot[0]) + 43], [x(foot[1]), y(foot[0])], [x(head[1]), y(foot[0])]]
+    draw(group, 'path', { class: 'cap', d: rounded(corners, 8) })
     group.onclick = () => press('return')
-    // The word sits on the widest part of the cap, so an L-shaped return keeps one label.
-    const [row, units] = parts.reduce((a, b) => (b[1] > a[1] ? b : a))
-    draw(group, 'text', { x: RIGHT - units * 24, y: 35 + row * 48 }).textContent = 'return'
+    // The word sits on the foot, the widest part of an L-shaped return.
+    draw(group, 'text', { x: RIGHT - foot[1] * 24, y: y(foot[0]) + 25 }).textContent = 'return'
     enter = group
   }
   let x = 15
