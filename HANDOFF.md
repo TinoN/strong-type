@@ -1,10 +1,10 @@
 # HANDOFF.md
 
-Stand: 2026-12-15. Branche `feat/german-layout`, HEAD `e140973`, Working Tree sauber, alles gepusht. PR #1 bei `TinoN/strong-type` ist **offen**.
+Stand: 2026-12-15. Branche `feat/german-layout`, HEAD `22a9b04`, Working Tree sauber, alles gepusht. PR #1 bei `TinoN/strong-type` ist **offen**.
 
 ## Was die Branche bringt
 
-Zehn Commits ueber `main` hinaus, alle German-Layout-Arbeit:
+Zwoelf Commits ueber `main` hinaus, alle German-Layout-Arbeit:
 
 | Commit | Inhalt |
 | --- | --- |
@@ -19,6 +19,8 @@ Zehn Commits ueber `main` hinaus, alle German-Layout-Arbeit:
 | `d918e83` | Doku: CLAUDE.md + HANDOFF.md |
 | `7269ca3` | Return-Taste als ein L-foermiger Cap gezeichnet |
 | `e140973` | Ein Label auf dem L-Cap |
+| `591bbfb` | Doku: Return-Geometrie in HANDOFF.md |
+| `22a9b04` | Return als eine Kontur gezeichnet, nicht als gestapelte Rects |
 
 ## Return-Taste (Entscheidung)
 
@@ -42,7 +44,10 @@ gezeichnet und deckelte das `#` ab; jetzt ist alles eine Kontur.
 
 - `npx tsc --noEmit`: sauber.
 - `npm test`: 28/28.
-- `npm run test:stage`: 9/9 (221 s), erneut nach `e140973` gruen.
+- `npm run test:stage`: 9/9 (222 s), erneut nach `22a9b04` gruen.
+- Browser (Chrome, `/?j`): DE-Board zeigt eine L-foermige Rueckgabe, `+` und `#` sichtbar;
+  DE-Block-Miner-Warm-up fordert `aö` und nimmt `ö` an; US-Board zeigt `;`/`'` auf Zeile 3 und
+  Return bei 2.25u, Warm-up nimmt `a;` an. Keine Konsolen-Fehler.
 - Screenshots: deutsches Board zeigt `ß` (nicht `SS`), L-foermige Rueckgabe ueber Zeilen 2-3 umschliesst `+` und `#`, Shift-Breiten 1.25 / 2.75. US-Board unveraendert (`\` auf Zeile 2 bei 1.5u, `continue` auf Zeile 3 bei 2.25u).
 
 ## Naechste Schritte
