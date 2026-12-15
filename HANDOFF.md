@@ -1,6 +1,6 @@
 # HANDOFF.md
 
-Stand: 2026-12-15. Branche `feat/german-layout`, HEAD `22a9b04`, Working Tree sauber, alles gepusht. PR #1 bei `TinoN/strong-type` ist **offen**.
+Stand: 2026-12-15. Branche `feat/german-layout`, HEAD `7cfe5e6`, Working Tree sauber, alles gepusht. PR #1 bei `TinoN/strong-type` ist **offen**.
 
 ## Was die Branche bringt
 
@@ -21,6 +21,17 @@ Zwoelf Commits ueber `main` hinaus, alle German-Layout-Arbeit:
 | `e140973` | Ein Label auf dem L-Cap |
 | `591bbfb` | Doku: Return-Geometrie in HANDOFF.md |
 | `22a9b04` | Return als eine Kontur gezeichnet, nicht als gestapelte Rects |
+| `7cfe5e6` | Presses uebers physikalische Tasten-Aequivalenz beider Boards mappen (`pressChar`) |
+
+## Tasten-Mapping (Entscheidung)
+
+Zwei Richtungen, beide noetig: `layoutText()` uebersetzt Prompts ins aktive Board (`;` -> `ö`),
+und `pressChar()` uebersetzt **Presses** zurueck: pro physikalischer Position gleiches Keycap,
+unterschiedliche
+Glyphen (`;` <-> `ö`, `'` <-> `ä`, `[` <-> `ü`, `]` <-> `+`, `y` <-> `z` usw.), abgeleitet aus
+`rows[i][2]` beider Layouts. Nur aktiv wenn OS- und Board-Sprache auseinanderliegen
+(`osGerman !== isGerman()`); bei gleicher Sprache ist der Weg identity. Eingehängt in
+`deck.ts` vor `scene.onKey`, damit kein Scene-Rohchar mehr vom OS durchrutscht.
 
 ## Return-Taste (Entscheidung)
 
