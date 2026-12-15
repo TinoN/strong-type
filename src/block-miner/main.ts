@@ -1,11 +1,13 @@
 import { mountDeck } from '../deck'
+import { isGerman, layoutText } from '../keyboard.ts'
 import './mine.css'
 
-const layers = ['slsl', 'a;a;', 'ghgh', 'ded', 'kik']
-const sheet = 'sla;ghdeki'
+const layers = ['slsl', layoutText('a;a;'), 'ghgh', 'ded', 'kik']
+const sheet = layoutText('sla;ghdeki')
 const instructions: Record<string, string> = {
   s: 'Left ring finger on S', l: 'Right ring finger on L',
   a: 'Left little finger on A', ';': 'Right little finger on ; (semicolon)',
+  ö: 'Right little finger on Ö (the German home-row key)',
   g: 'Left index finger in from F to G', h: 'Right index finger in from J to H',
   d: 'Left middle finger on D', e: 'Reach up from D to E',
   k: 'Right middle finger on K', i: 'Reach up from K to I',
@@ -20,7 +22,7 @@ type Hooks = {
 
 export function mount(root: HTMLElement, hooks: Hooks = {}) {
   const field = document.createElement('div')
-  field.className = 'block-mine'
+  field.className = isGerman() ? 'block-mine de' : 'block-mine'
   field.innerHTML = '<strong role="status"></strong><div aria-hidden="true"></div>'
   const label = field.querySelector('strong')!
   const row = field.querySelector('div')!

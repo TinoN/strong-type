@@ -1,19 +1,95 @@
 const colours = ['#ff5d8f', '#ffa514', '#17c3a2', '#4d8dff', '#a685ff']
 const mirror = (finger: number) => Math.min(finger, 9 - finger)
 const colour = (finger: number) => colours[mirror(finger)]!
-const zones = ['`1qaz', '2wsx', '3edc', '45rtfgvb', '', ' ', '67yuhjnm', '8ik,', '9ol.', "0-=p[];'/\\"]
-export const fingerFor = (key: string) => zones.findIndex(zone => key.length === 1 && zone.includes(key))
-const shifted = '~!@#$%^&*()_+{}|:"<>?'
-const unshifted = "`1234567890-=[]\\;',./"
-export const baseKey = (key: string) => key && (unshifted[shifted.indexOf(key)] ?? key.toLowerCase())
+
+type Layout = {
+  zones: string[]
+  shifted: string
+  unshifted: string
+  // Per row: [left key, left width in units, letters, right key, right width].
+  rows: readonly (readonly [string, number, string, string, number])[]
+  // The return, drawn once as one key out of its parts: [row, width in units] each. On the German
+  // ISO board it is an L spanning two rows, its head wider than its foot, flush with the right edge.
+  enter?: readonly (readonly [number, number])[]
+  // Home-row letters per finger, used for finger guidance (coach.ts).
+  home: string
+}
+
+// US QWERTY, the original layout.
+const usLayout: Layout = {
+  zones: ['`1qaz', '2wsx', '3edc', '45rtfgvb', '', ' ', '67yuhjnm', '8ik,', '9ol.', "0-=p[];'/\\"],
+  shifted: '~!@#$%^&*()_+{}|:"<>?',
+  unshifted: "`1234567890-=[]\\;',./",
+  rows: [
+    ['', 0, '`1234567890-=', 'delete', 2],
+    ['tab', 1.5, 'qwertyuiop[]', '\\', 1.5],
+    ['caps', 1.75, "asdfghjkl;'", '', 0],
+    ['shift', 2.25, 'zxcvbnm,./', 'shift', 2.75],
+  ],
+  enter: [[2, 2.25]],
+  home: 'asdf  jkl;',
+}
+
+// Apple MacBook German (ISO): the number row ends in ß ´, the letter rows carry ü +, ö ä #
+// and the bottom row starts with the extra < key. Shifted symbols line up position for position.
+const deLayout: Layout = {
+  zones: ['^1qay<', '2wsx', '3edc', '45rtfgvbz', '', ' ', '67uhjnm', '8ik,', '9ol.', "0pü+#äö'-ß´"],
+  shifted: '°!"§$%&/()=?`QWERTZUIOPÜ*ASDFGHJKLÖÄ\'>YXCVBNM;:_',
+  unshifted: "^1234567890ß´qwertzuiopü+asdfghjklöä#<yxcvbnm,.-",
+  // Widths follow the physical Apple German board: tab and caps on the left, a wide right shift,
+  // and one L-shaped return whose head covers the + key and whose foot covers the # key.
+  rows: [
+    ['', 0, '^1234567890ß´', 'delete', 2],
+    ['tab', 1.5, 'qwertzuiopü+', '', 0],
+    ['caps', 1.75, "asdfghjklöä#", '', 0],
+    ['shift', 1.25, '<yxcvbnm,.-', 'shift', 2.75],
+  ],
+  // [row, width in units] of each part: the head on the tab row, the foot on the caps row. Each row
+  // adds up to 15 units: tab 1.5 + 12 keys + 1.5, and caps 1.75 + 12 keys + 1.25.
+  enter: [[1, 1.5], [2, 1.25]],
+  home: 'asdf  jklö',
+}
+
+const readStored = () => {
+  try { return localStorage.getItem('strong-type-layout') } catch { return null }
+}
+const detectLayout = (): Layout => {
+  // A manual override wins; otherwise the browser's language is the first guess.
+  const stored = readStored()
+  const german = stored ? stored === 'de' : (navigator.languages ?? [navigator.language]).some(tag => /^de(-|$)/i.test(tag))
+  return german ? deLayout : usLayout
+}
+
+const layout = detectLayout()
+export const isGerman = () => layout === deLayout
+export const layoutLabel = () => (isGerman() ? 'QWERTZ' : 'QWERTY')
+// Prompts are written for the US board; German drills teach the same finger on the German key.
+export const layoutText = (text: string) => (isGerman() ? text.replace(/;/g, 'ö').replace(/\//g, 'ß') : text)
+export const toggleLayout = () => {
+  try { localStorage.setItem('strong-type-layout', isGerman() ? 'us' : 'de') } catch { /* private mode */ }
+  location.reload()
+}
+// One press of a discriminator key reveals the physical board and switches when it disagrees.
+if (typeof window !== "undefined") window.addEventListener('keydown', event => {
+  const physical = event.code === 'Semicolon'
+    ? (event.key === 'ö' ? 'de' : event.key === ';' ? 'us' : null)
+    : event.code === 'Quote'
+      ? (event.key === '#' ? 'de' : event.key === "'" ? 'us' : null)
+      : event.code === 'BracketLeft'
+        ? (event.key === 'ü' ? 'de' : event.key === '[' ? 'us' : null)
+        : null
+  if (physical && physical !== (isGerman() ? 'de' : 'us')) {
+    try { localStorage.setItem('strong-type-layout', physical) } catch { /* private mode */ }
+    location.reload()
+  }
+}, true)
+
+export const fingerFor = (key: string) => layout.zones.findIndex(zone => key.length === 1 && zone.includes(key))
+export const baseKey = (key: string) => key && (layout.unshifted[layout.shifted.indexOf(key)] ?? key.toLowerCase())
 export const needsShift = (key: string) => key !== baseKey(key)
-const withShift = (key: string) => shifted[unshifted.indexOf(key)] ?? key.toUpperCase()
-const rows = [
-  ['', 0, '`1234567890-=', 'delete', 2],
-  ['tab', 1.5, 'qwertyuiop[]', '\\', 1.5],
-  ['caps', 1.75, "asdfghjkl;'", 'return', 2.25],
-  ['shift', 2.25, 'zxcvbnm,./', 'shift', 2.75],
-] as const
+const withShift = (key: string) => layout.shifted[layout.unshifted.indexOf(key)] ?? key.toUpperCase()
+const rows = layout.rows
+export const homeRow = () => layout.home
 
 type Point = { x: number; y: number }
 type Key = Point & { finger: number; group: SVGGElement }
@@ -23,6 +99,32 @@ function draw<T extends keyof SVGElementTagNameMap>(parent: SVGElement, tag: T, 
   for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, String(value))
   parent.append(element)
   return element
+}
+
+// The caps show the shifted letter, except for ß: 'ß'.toUpperCase() is 'SS', which no key carries.
+const cap = (char: string) => char === 'ß' ? char : char.toUpperCase()
+
+// Right edge of the board: every row is 15 units wide, starting at x=15 in the 750-wide viewBox.
+const RIGHT = 735
+
+// One cap outline through its corners, every corner rounded by r: the return spans rows, so it is a
+// single shape rather than a stack of rects.
+function rounded(points: readonly (readonly [number, number])[], r: number) {
+  const at = (i: number) => points[(i + points.length) % points.length]!
+  let d = ''
+  for (let i = 0; i < points.length; i++) {
+    const [x, y] = at(i)
+    const [px, py] = at(i - 1)
+    const [qx, qy] = at(i + 1)
+    // Step back from the corner along both edges, then curve through it.
+    const step = (ax: number, ay: number) => {
+      const length = Math.hypot(ax, ay) || 1
+      const k = Math.min(r, length / 2) / length
+      return `${x + ax * k},${y + ay * k}`
+    }
+    d += `${i ? 'L' : 'M'}${step(px - x, py - y)}Q${x},${y} ${step(qx - x, qy - y)}`
+  }
+  return `${d}Z`
 }
 
 export function keyboard(svg: SVGSVGElement, press: (character: string) => void, toggleShift?: () => void) {
@@ -45,20 +147,40 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
       shifts.push(group)
       group.classList.toggle('shift-key', exact)
       group.onclick = () => { if (exact) toggleShift?.() }
-    } else if (label === 'return') enter = group
+    }
     if (label === 'f' || label === 'j') {
       draw(group, 'rect', { x: x + 19, y: y + 33, width: 10, height: 2, rx: 1, fill: '#26234788' })
     }
     draw(group, 'text', { x: x + width / 2, y: y + (finger < 0 ? 27 : 20) }).textContent =
-      finger < 0 ? label : label.toUpperCase()
+      finger < 0 ? label : cap(label)
     return x + width
   }
   rows.forEach(([left, start, letters, right, end], row) => {
     const y = 8 + row * 48
     let x = start ? key(15, y, start, left) : 15
     for (const letter of letters) x = key(x, y, 1, letter)
-    key(x, y, end, right)
+    if (end) key(x, y, end, right)
   })
+  // The return is one key: one click target, one cap, one label, whatever shape it has. On the
+  // German ISO board it spans two rows as an L, its foot wider than its head, flush with the edge.
+  const parts = layout.enter ?? []
+  if (parts.length) {
+    const group = draw(svg, 'g', { class: 'modifier' })
+    const head = parts[0]!
+    const foot = parts.at(-1)!
+    const x = (units: number) => RIGHT - units * 48 + 2
+    const y = (row: number) => 10 + row * 48
+    // One outline through the parts' corners, so head and foot read as a single keycap.
+    const corners: [number, number][] = head === foot
+      ? [[x(head[1]), y(head[0])], [RIGHT - 2, y(head[0])], [RIGHT - 2, y(head[0]) + 43], [x(head[1]), y(head[0]) + 43]]
+      : [[x(head[1]), y(head[0])], [RIGHT - 2, y(head[0])], [RIGHT - 2, y(foot[0]) + 43],
+         [x(foot[1]), y(foot[0]) + 43], [x(foot[1]), y(foot[0])], [x(head[1]), y(foot[0])]]
+    draw(group, 'path', { class: 'cap', d: rounded(corners, 8) })
+    group.onclick = () => press('return')
+    // The word sits on the foot, the widest part of an L-shaped return.
+    draw(group, 'text', { x: RIGHT - foot[1] * 24, y: y(foot[0]) + 25 }).textContent = 'return'
+    enter = group
+  }
   let x = 15
   for (let i = 0; i < 8; i++) x = key(x, 200, i === 3 ? 6.25 : 1.25, i === 3 ? ' ' : '')
 
@@ -78,8 +200,9 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
         group.classList.toggle('armed', armed)
         group.querySelector('text')!.textContent = armed ? 'shift on' : 'shift'
       }
-      for (const symbol of unshifted) {
-        keys.get(symbol)!.group.querySelector('text')!.textContent = armed ? withShift(symbol) : symbol
+      for (const symbol of layout.unshifted) {
+        const key = keys.get(symbol)
+        if (key) key.group.querySelector('text')!.textContent = armed ? withShift(symbol) : symbol
       }
     },
     get lit() { return !!lit },
@@ -125,7 +248,7 @@ function gloves(svg: SVGSVGElement, keys: Map<string, Key>) {
     const paths = [outer, inner, fill].map(layer => draw(layer, 'path', { 'stroke-width': width + (layer === outer ? 6 : 0) }))
     return (d: string) => paths.forEach(path => path.setAttribute('d', d))
   }
-  const fingers = Array.from('asdf  jkl;', (letter, index) => {
+  const fingers = Array.from(layout.home, (letter, index) => {
     const home: Point = letter === ' ' ? { x: index === 4 ? 305 : 373, y: 228 } : keys.get(letter)!
     const shape = mirror(index)
     return {

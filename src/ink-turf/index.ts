@@ -10,6 +10,13 @@ type Hooks = {
 
 const rival = 'querjnzl'
 
+// Letter rows per layout. The board image shows ten keys per row, so each row is trimmed to
+// its first ten keys; the three trimmed German rows still cover all 26 letters (z sits on the
+// top row, y on the bottom, as on a physical QWERTZ board).
+const tileRows = (german: boolean) => german
+  ? ['qwertzuiop', 'asdfghjklö', 'yxcvbnm,.-']
+  : ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm,./']
+
 function arena() {
   const content = document.createElement('div')
   content.className = 'ink-arena'
@@ -20,7 +27,8 @@ function arena() {
     <div class="ink-line"></div>`
   const field = content.querySelector('.ink-field')!
   const tiles = new Map<string, HTMLElement>()
-  for (const [row, letters] of ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm,./'].entries()) {
+  const german = (navigator.languages ?? [navigator.language]).some(tag => /^de(-|$)/i.test(tag))
+  for (const [row, letters] of tileRows(german).entries()) {
     for (const [column, key] of [...letters].entries()) {
       const tile = document.createElement('b')
       tile.textContent = key.toUpperCase()

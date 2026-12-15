@@ -3,10 +3,14 @@ export const chapters = [
   'Type exactly', 'Build speed without a deadline',
 ]
 
+import { layoutText } from '../keyboard.ts'
+
 // Only prompts count toward a finish. Each guide string is a separate, untimed exercise.
+// Prompts and guides are written for the US board and mapped onto the German keys per layout.
 function level<const ID extends string>(id: ID, name: string, prompts: string[], guide: string[],
   tip: string, settings: string, after: string[] = []) {
-  return { id, name, prompts, guide, tip, settings, after, positions: prompts.join('').length }
+  const typed = prompts.map(layoutText), shown = guide.map(layoutText)
+  return { id, name, prompts: typed, guide: shown, tip, settings, after: after.map(layoutText), positions: typed.join('').length }
 }
 
 export const route = [

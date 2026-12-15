@@ -1,5 +1,6 @@
 import { route } from './route.ts'
 import type { Level, LevelId } from './route.ts'
+import { isGerman } from '../keyboard.ts'
 
 // One accepted position of a full round, in the order it was typed.
 export type Mark = { target: string; first: boolean }
@@ -21,9 +22,15 @@ export const skills = [
 export type SkillId = typeof skills[number]['id']
 export const skillIds: readonly SkillId[] = skills.map(skill => skill.id)
 
-const top = 'qwertyuiop', home = 'asdfghjkl', bottom = 'zxcvbnm'
+// Row membership per layout. QWERTZ moves z to the top row and y to the bottom row and adds
+// the umlauts ö ä to the home row, so the row lookup has to follow the active layout.
+const german = isGerman()
+const top = german ? 'qwertzuiopü' : 'qwertyuiop'
+const home = german ? 'asdfghjklöä' : 'asdfghjkl'
+const bottom = german ? 'yxcvbnm' : 'zxcvbnm'
+const homeKeys = home
 const row = (c: string) => [top, home, bottom].findIndex(letters => letters.includes(c.toLowerCase()))
-const letter = (c: string | undefined) => !!c && /^[a-z]$/i.test(c)
+const letter = (c: string | undefined) => !!c && /^[a-zäöüß]$/i.test(c)
 const capital = (c: string) => /^[A-Z]$/.test(c)
 const digit = (c: string) => /^[0-9]$/.test(c)
 const mark = (c: string | undefined) => !!c && '.?!'.includes(c)
@@ -42,7 +49,7 @@ function windows(prompt: string): Partial<Record<SkillId, Span[]>> {
     const [a, b, c] = [prompt[i]!, prompt[i + 1], prompt[i + 2]]
     if (b && (a + b === 'fj' || a + b === 'jf')) add('fj', i, i + 1)
     const six = prompt.slice(i, i + 6)
-    if (six.length === 6 && [...six].every(key => 'asdfghjkl;'.includes(key)) && new Set(six).size === 6) add('home', i, i + 5)
+    if (six.length === 6 && [...six].every(key => homeKeys.includes(key)) && new Set(six).size === 6) add('home', i, i + 5)
     if (letter(a) && letter(b)) {
       const rows = [row(a), row(b!)]
       if (rows.includes(1) && rows.some(r => r === 0 || r === 2)) add('rows', i, i + 1)

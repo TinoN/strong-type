@@ -1,10 +1,12 @@
 import { mountDeck } from '../deck'
+import { homeRow, layoutText } from '../keyboard.ts'
 import './stage.css'
 
-const phrases = ['fjdk', 'sla;', 'fjdksla;']
+const phrases = ['fjdk', layoutText('sla;'), layoutText('fjdksla;')]
 const reaches = ['frf', 'juj']
 const positions = phrases.join('').length
-const lanes = 'asdfjkl;'
+// Home-row lanes per layout; the German home row swaps ; for ö (same key).
+const lanes = homeRow().replace(/ /g, '').toLowerCase()
 const period = 1000 // 60 BPM, independent of audio and frame rate
 
 type Hooks = {
