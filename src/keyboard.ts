@@ -6,7 +6,8 @@ type Layout = {
   zones: string[]
   shifted: string
   unshifted: string
-  rows: readonly (readonly [string, number, string, string, number])[]
+  // Per row: [left key, left width in units, letters, right key, right width, height in rows].
+  rows: readonly (readonly [string, number, string, string, number, number?])[]
   // Home-row letters per finger, used for finger guidance (coach.ts).
   home: string
 }
@@ -36,9 +37,10 @@ const deLayout: Layout = {
   // right shift is wide. Keeping every row at ~15 units also keeps it inside the 750 canvas.
   rows: [
     ['', 0, '^1234567890ß´', 'delete', 2],
-    ['tab', 1.5, 'qwertzuiopü+', '', 1.5],
-    ['caps', 1.75, "asdfghjklöä#", 'return', 1.5],
-    ['shift', 1.5, '<yxcvbnm,.-', 'shift', 2.5],
+    // The ISO return is one tall key: its head sits on the tab row, its foot on the caps row.
+    ['tab', 1.5, 'qwertzuiopü+', 'return', 1.5, 2],
+    ['caps', 1.75, "asdfghjklöä#", '', 0],
+    ['shift', 1.25, '<yxcvbnm,.-', 'shift', 2.75],
   ],
   home: 'asdf  jklö',
 }
@@ -94,17 +96,21 @@ function draw<T extends keyof SVGElementTagNameMap>(parent: SVGElement, tag: T, 
   return element
 }
 
+// The caps show the shifted letter, except for ß: 'ß'.toUpperCase() is 'SS', which no key carries.
+const cap = (char: string) => char === 'ß' ? char : char.toUpperCase()
+
 export function keyboard(svg: SVGSVGElement, press: (character: string) => void, toggleShift?: () => void) {
   const shifts: SVGGElement[] = []
   let armed = false
   let exact = !!toggleShift
   let enter: SVGGElement | undefined
   const keys = new Map<string, Key>()
-  function key(x: number, y: number, units: number, label: string) {
+  function key(x: number, y: number, units: number, label: string, tall = 1) {
     const width = units * 48
     const finger = fingerFor(label)
     const group = draw(svg, 'g', { class: finger < 0 ? 'modifier' : 'key' })
-    draw(group, 'rect', { class: 'cap', x: x + 2, y: y + 2, width: width - 4, height: 43, rx: 8 })
+    const rise = (tall - 1) * 48
+    draw(group, 'rect', { class: 'cap', x: x + 2, y: y + 2, width: width - 4, height: 43 + rise, rx: 8 })
     if (finger >= 0) {
       keys.set(label, { group, finger, x: x + width / 2, y: y + 35 })
       group.style.setProperty('--finger', colour(finger))
@@ -118,15 +124,15 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
     if (label === 'f' || label === 'j') {
       draw(group, 'rect', { x: x + 19, y: y + 33, width: 10, height: 2, rx: 1, fill: '#26234788' })
     }
-    draw(group, 'text', { x: x + width / 2, y: y + (finger < 0 ? 27 : 20) }).textContent =
-      finger < 0 ? label : label.toUpperCase()
+    draw(group, 'text', { x: x + width / 2, y: y + (finger < 0 ? 27 : 20) + rise / 2 }).textContent =
+      finger < 0 ? label : cap(label)
     return x + width
   }
-  rows.forEach(([left, start, letters, right, end], row) => {
+  rows.forEach(([left, start, letters, right, end, tall], row) => {
     const y = 8 + row * 48
     let x = start ? key(15, y, start, left) : 15
     for (const letter of letters) x = key(x, y, 1, letter)
-    key(x, y, end, right)
+    if (end) key(x, y, end, right, tall ?? 1)
   })
   let x = 15
   for (let i = 0; i < 8; i++) x = key(x, 200, i === 3 ? 6.25 : 1.25, i === 3 ? ' ' : '')
