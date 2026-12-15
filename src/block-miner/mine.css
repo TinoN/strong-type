@@ -24,10 +24,14 @@
   padding: 1cqw 3cqw;
 }
 .block-mine > div { display: flex; margin-top: 2cqw; }
+/* The block faces are a sprite sheet, so the German board needs its own sheet: the
+   fourth column carries ö instead of the US semicolon. */
+.block-mine { --blocks: url('./blocks.png'); }
+.block-mine.de { --blocks: url('./blocks-de.png'); }
 .block-mine div span {
   width: 11cqw;
   aspect-ratio: 1;
-  background: url('./blocks.png') 0 0 / 1000% 200%;
+  background: var(--blocks) 0 0 / 1000% 200%;
   box-shadow: 0 .8cqw #282632;
 }
 .block-mine .gold {

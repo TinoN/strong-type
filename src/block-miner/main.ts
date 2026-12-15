@@ -1,5 +1,5 @@
 import { mountDeck } from '../deck'
-import { layoutText } from '../keyboard.ts'
+import { isGerman, layoutText } from '../keyboard.ts'
 import './mine.css'
 
 const layers = ['slsl', layoutText('a;a;'), 'ghgh', 'ded', 'kik']
@@ -22,7 +22,7 @@ type Hooks = {
 
 export function mount(root: HTMLElement, hooks: Hooks = {}) {
   const field = document.createElement('div')
-  field.className = 'block-mine'
+  field.className = isGerman() ? 'block-mine de' : 'block-mine'
   field.innerHTML = '<strong role="status"></strong><div aria-hidden="true"></div>'
   const label = field.querySelector('strong')!
   const row = field.querySelector('div')!
