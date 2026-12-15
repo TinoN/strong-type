@@ -1,10 +1,10 @@
 # HANDOFF.md
 
-Stand: 2026-12-15. Branche `feat/german-layout`, HEAD `dc54860`, Working Tree sauber, alles gepusht. PR #1 bei `TinoN/strong-type` ist **offen**.
+Stand: 2026-12-15. Branche `feat/german-layout`, HEAD `e140973`, Working Tree sauber, alles gepusht. PR #1 bei `TinoN/strong-type` ist **offen**.
 
 ## Was die Branche bringt
 
-Sieben Commits ueber `main` hinaus, alle German-Layout-Arbeit:
+Zehn Commits ueber `main` hinaus, alle German-Layout-Arbeit:
 
 | Commit | Inhalt |
 | --- | --- |
@@ -16,13 +16,29 @@ Sieben Commits ueber `main` hinaus, alle German-Layout-Arbeit:
 | `90f7529` | Deutsches Layout in Beat-Jump-Glyphen, Ink-Turf-Raster, Skill-Reihen |
 | `4c06196` | `blocks-de.png` fuer Block Miner (`ö` statt `;` in Spalte 3) |
 | `dc54860` | Hohe ISO-Return-Taste und `ß`-Cap |
+| `d918e83` | Doku: CLAUDE.md + HANDOFF.md |
+| `7269ca3` | Return-Taste als ein L-foermiger Cap gezeichnet |
+| `e140973` | Ein Label auf dem L-Cap |
+
+## Return-Taste (Entscheidung)
+
+Die Rueckgabe ist in beiden Layouts **ein** Element, kein Teil der Zeile:
+`layout.enter` traegt pro Teile `[row, breite in Units]`.
+Der Renderer zieht alle Caps rechtsbuendig an `RIGHT = 735`, gruppiert in einem `<g class="modifier">`
+mit genau einem Klickziel und genau einem Label auf dem breitesten Teil.
+
+- DE: Kopf 1.5u auf Zeile 2, Fuss 1.25u auf Zeile 3 - umgekehrtes L, das `+` oben und `#` unten einschliesst.
+- US: 2.25u auf Zeile 3 (caps), wie bisher.
+
+Grund: vorher wurde die Rueckgabe pro Zeile als eigener Cap gezeichnet und lag unter/ueber anderen
+Tasten schief; `#` deckelte den linken Rand ab. Die Zeilen-Specs enthalten jetzt nur noch linke Modifikatoren.
 
 ## Verifiziert am 2026-12-15
 
 - `npx tsc --noEmit`: sauber.
 - `npm test`: 28/28.
-- `npm run test:stage`: 9/9 (221 s).
-- Screenshots: deutsches Board zeigt `ß` (nicht `SS`), hohe `continue`-Taste ueber Zeilen 2-3, Shift-Breiten 1.25 / 2.75. US-Board unveraendert (`\` auf Zeile 2 bei 1.5u, `continue` auf Zeile 3 bei 2.25u).
+- `npm run test:stage`: 9/9 (221 s), erneut nach `e140973` gruen.
+- Screenshots: deutsches Board zeigt `ß` (nicht `SS`), L-foermige Rueckgabe ueber Zeilen 2-3 umschliesst `+` und `#`, Shift-Breiten 1.25 / 2.75. US-Board unveraendert (`\` auf Zeile 2 bei 1.5u, `continue` auf Zeile 3 bei 2.25u).
 
 ## Naechste Schritte
 
