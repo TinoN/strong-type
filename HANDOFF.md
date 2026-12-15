@@ -1,6 +1,6 @@
 # HANDOFF.md
 
-Stand: 2026-12-15. Branche `feat/german-layout`, HEAD `7cfe5e6`, Working Tree sauber, alles gepusht. PR #1 bei `TinoN/strong-type` ist **offen**.
+Stand: 2026-12-15. Branche `feat/german-layout`, HEAD `3de4724`, Working Tree sauber, alles gepusht. PR #1 bei `TinoN/strong-type` ist **offen**.
 
 ## Was die Branche bringt
 
@@ -22,6 +22,7 @@ Zwoelf Commits ueber `main` hinaus, alle German-Layout-Arbeit:
 | `591bbfb` | Doku: Return-Geometrie in HANDOFF.md |
 | `22a9b04` | Return als eine Kontur gezeichnet, nicht als gestapelte Rects |
 | `7cfe5e6` | Presses uebers physikalische Tasten-Aequivalenz beider Boards mappen (`pressChar`) |
+| `3de4724` | Doku: Stand + Tasten-Mapping-Entscheidung in HANDOFF.md |
 
 ## Tasten-Mapping (Entscheidung)
 
@@ -60,12 +61,17 @@ gezeichnet und deckelte das `#` ab; jetzt ist alles eine Kontur.
   DE-Block-Miner-Warm-up fordert `aö` und nimmt `ö` an; US-Board zeigt `;`/`'` auf Zeile 3 und
   Return bei 2.25u, Warm-up nimmt `a;` an. Keine Konsolen-Fehler.
 - Screenshots: deutsches Board zeigt `ß` (nicht `SS`), L-foermige Rueckgabe ueber Zeilen 2-3 umschliesst `+` und `#`, Shift-Breiten 1.25 / 2.75. US-Board unveraendert (`\` auf Zeile 2 bei 1.5u, `continue` auf Zeile 3 bei 2.25u).
+- Nach `7cfe5e6` erneut: `npx tsc --noEmit` sauber, `npm test` 28/28. Browser-e2e fuer `pressChar`:
+  US-Modus + deutsches OS akzeptiert Press `ö` auf Target `;` (Runde läuft weiter, Streak zaehlt);
+  DE-Modus akzeptiert Press `;` auf Target `ö`. Keine Konsolen-Fehler.
 
 ## Naechste Schritte
 
 1. **PR #1 reviewen lassen und mergen.** Kein Merge-Kommentar noetig, aber die Branch ist nur lokal geprueft - ein Review-Durchgang fehlt.
 2. **Offene Ideen aus der Analyse, noch nicht umgesetzt:**
-   - `layoutText()` deckt nur `;` und `/` ab. Andere US-Zeichen in Prompts (z. B. `[`, `]`, `\`) haben keine deutsche Entsprechung und werden nicht geprueft.
+   - `layoutText()` deckt nur `;` und `/` ab (Prompt-Seite). Die Eingabeseite deckt `pressChar()` jetzt
+     fuer alle gepaarten Positionen beider Boards ab; Prompts mit `[`, `]`, `\` brauchen weiterhin keine
+     deutsche Entsprechung, weil das Glyph identisch ist.
    - Block-Miner-`layers`-Array (`['slsl', 'a;a;', 'ghgh', 'ded', 'kik']`) ist fest; neue Level brauchen manuelle Pflege.
    - `blocks-de.png` wurde von einem Wegwerf-Skript `/tmp/gen-blocks-de.py` erzeugt, das **nicht** im Repo liegt. Bei einer neuen Sheet-Variante das Skript neu anlegen oder den Weg dokumentieren.
 3. **Diverses:** `TEST-TOMORROW.md` ist eine Ueberleitungs-Notiz aus der deutschen Arbeit und kann nach dem Merge geloescht werden.
