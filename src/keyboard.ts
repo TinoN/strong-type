@@ -65,6 +65,23 @@ export const isGerman = () => layout === deLayout
 export const layoutLabel = () => (isGerman() ? 'QWERTZ' : 'QWERTY')
 // Prompts are written for the US board; German drills teach the same finger on the German key.
 export const layoutText = (text: string) => (isGerman() ? text.replace(/;/g, 'ö').replace(/\//g, 'ß') : text)
+
+// The same keycap under each board's glyphs, position by position from the drawn rows. A German board
+// running QWERTY reports ö where the prompt says ;, and a US board running QWERTZ reports ; where the
+// prompt says ö; presses are translated into the active board's glyphs before they reach a scene.
+const pairs: [string, string][] = []
+for (let row = 0; row < usLayout.rows.length; row++) {
+  const us = usLayout.rows[row]![2]
+  const de = deLayout.rows[row]![2]
+  for (let i = 0; i < Math.min(us.length, de.length); i++) pairs.push([us[i]!, de[i]!])
+}
+const osGerman = (navigator.languages ?? [navigator.language]).some(tag => /^de(-|$)/i.test(tag))
+export const pressChar = (char: string) => {
+  if (osGerman === isGerman()) return char
+  const fromUs = !osGerman
+  for (const [us, de] of pairs) if ((fromUs ? us : de) === char) return fromUs ? de : us
+  return char
+}
 export const toggleLayout = () => {
   try { localStorage.setItem('strong-type-layout', isGerman() ? 'us' : 'de') } catch { /* private mode */ }
   location.reload()

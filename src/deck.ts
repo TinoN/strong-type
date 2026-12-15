@@ -1,4 +1,4 @@
-import { baseKey, keyboard, needsShift } from './keyboard'
+import { baseKey, keyboard, needsShift, pressChar } from './keyboard'
 import { sceneSound, sound, soundControl } from './sound'
 import type { SceneCue } from './sound/cues'
 import type { Keys } from './keyboard'
@@ -101,7 +101,9 @@ export function mountDeck(main: HTMLElement, scene: Scene) {
     event.preventDefault()
     if (event.repeat) return
     setShift(false)
-    scene.onKey(scene.exact ? event.key : event.key.toLowerCase())
+    // The OS types under its own layout; the board on screen runs under the other one. Translate the
+    // press into the drawn board's glyph before the scene sees it, so ö on a QWERTY board reads as ;.
+    scene.onKey(pressChar(scene.exact ? event.key : event.key.toLowerCase()))
   }
   // A clean tap flicks sparks into the prompt strip and springs the next letter up.
   function celebrate() {
