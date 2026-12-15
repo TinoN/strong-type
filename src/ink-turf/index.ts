@@ -10,10 +10,11 @@ type Hooks = {
 
 const rival = 'querjnzl'
 
-// Letter rows per layout. The German rows use the same physical key positions as
-// US QWERTY (QWERTZ), so the tile grid stays intact; umlauts and ß replace [ ], ; ' . /
+// Letter rows per layout. The board image shows ten keys per row, so each row is trimmed to
+// its first ten keys; the three trimmed German rows still cover all 26 letters (z sits on the
+// top row, y on the bottom, as on a physical QWERTZ board).
 const tileRows = (german: boolean) => german
-  ? ['qwertzuiopü+', 'asdfghjklöä', 'yxcvbnm,.-']
+  ? ['qwertzuiop', 'asdfghjklö', 'yxcvbnm,.-']
   : ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm,./']
 
 function arena() {

@@ -1,5 +1,6 @@
 import { route } from './route.ts'
 import type { Level, LevelId } from './route.ts'
+import { isGerman } from '../keyboard.ts'
 
 // One accepted position of a full round, in the order it was typed.
 export type Mark = { target: string; first: boolean }
@@ -21,10 +22,15 @@ export const skills = [
 export type SkillId = typeof skills[number]['id']
 export const skillIds: readonly SkillId[] = skills.map(skill => skill.id)
 
-const top = 'qwertyuiop', home = 'asdfghjkl', bottom = 'zxcvbnm'
-const homeKeys = 'asdfghjklöä'
+// Row membership per layout. QWERTZ moves z to the top row and y to the bottom row and adds
+// the umlauts ö ä to the home row, so the row lookup has to follow the active layout.
+const german = isGerman()
+const top = german ? 'qwertzuiopü' : 'qwertyuiop'
+const home = german ? 'asdfghjklöä' : 'asdfghjkl'
+const bottom = german ? 'yxcvbnm' : 'zxcvbnm'
+const homeKeys = home
 const row = (c: string) => [top, home, bottom].findIndex(letters => letters.includes(c.toLowerCase()))
-const letter = (c: string | undefined) => !!c && /^[a-z]$/i.test(c)
+const letter = (c: string | undefined) => !!c && /^[a-zäöüß]$/i.test(c)
 const capital = (c: string) => /^[A-Z]$/.test(c)
 const digit = (c: string) => /^[0-9]$/.test(c)
 const mark = (c: string | undefined) => !!c && '.?!'.includes(c)
