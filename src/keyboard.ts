@@ -142,13 +142,17 @@ export function keyboard(svg: SVGSVGElement, press: (character: string) => void,
   })
   // The return is one key with one click target, whatever shape its cap has: on the German ISO
   // board it spans two rows as an L, its head wider than its foot, flush with the board's edge.
-  for (const [row, units] of layout.enter ?? []) {
-    const y = 8 + row * 48
-    const width = units * 48
+  const parts = layout.enter ?? []
+  if (parts.length) {
     const group = draw(svg, 'g', { class: 'modifier' })
-    draw(group, 'rect', { class: 'cap', x: RIGHT - width + 2, y: y + 2, width: width - 4, height: 43, rx: 8 })
+    for (const [row, units] of parts) {
+      const width = units * 48
+      draw(group, 'rect', { class: 'cap', x: RIGHT - width + 2, y: 10 + row * 48, width: width - 4, height: 43, rx: 8 })
+    }
     group.onclick = () => press('return')
-    draw(group, 'text', { x: RIGHT - width / 2, y: y + 27 }).textContent = 'return'
+    // The word sits on the widest part of the cap, so an L-shaped return keeps one label.
+    const [row, units] = parts.reduce((a, b) => (b[1] > a[1] ? b : a))
+    draw(group, 'text', { x: RIGHT - units * 24, y: 35 + row * 48 }).textContent = 'return'
     enter = group
   }
   let x = 15
